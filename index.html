@@ -448,6 +448,8 @@ body.dsk .page-h{display:none}
 .dk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;background:#fff;border:1px solid var(--line,#dde3ea);border-radius:12px;padding:7px 10px}
 .dk-bar .btn{padding:7px 10px;font-size:13.5px;white-space:nowrap}.dk-bar .btn small{opacity:.7;font-size:11px}.dk-bar .wh-sel{margin:0;padding:3px 8px}.dk-bar .wh-sel select{height:34px;padding:2px 6px}.dk-bar .pay-mode{min-width:86px;padding:7px 12px;font-size:14px}.dk-sp{flex:1}
 .dk-seg{display:flex;background:#eef2f8;border-radius:10px;padding:3px;gap:2px}.dk-seg button{border:0;background:transparent;border-radius:8px;padding:6px 11px;font-size:13.5px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}.dk-seg button.on{background:#0f2a4d;color:#fff}
+.dk-no{background:#f08c1a;color:#fff;border-radius:10px;padding:6px 12px;font-size:13px;white-space:nowrap}.dk-no b{font-size:17px;margin-inline-start:4px}.dk-no.ret{background:#c62828}.dk-no.pur{background:#1d7a45}
+.dk-who{border:2px solid #0f2a4d;background:#f3f6fb;border-radius:10px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}.dk-who:hover{background:#e6eefb}.dk-who small{font-size:12px;color:#5b6b82}.dk-who small.neg{color:#b42318}
 .dk-fld{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}.dk-fld .inp{height:34px;margin:0;width:120px}
 .dk-srch .inp{height:40px;margin:0;font-size:15px}
 .dk-tbl{background:#fff;border:2px solid #0f2a4d;border-radius:14px;overflow:auto;display:flex;flex-direction:column;min-height:220px}.dk-tbl.pur{border-color:#1d7a45}.dk-tbl.ret{border-color:#c62828}
@@ -488,7 +490,7 @@ body.dsk .page-h{display:none}
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.3</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -1645,7 +1647,15 @@ function totals(c=cart){const total=r2(c.lines.reduce((s,l)=>s+N(l.qty)*N(l.pric
 // ================= شكل الكمبيوتر (نقطة البيع + المشتريات) =================
 const DSK_MQ=matchMedia('(min-width:760px) and (hover:hover) and (pointer:fine)');const isDesk=()=>DSK_MQ.matches;
 try{DSK_MQ.addEventListener('change',()=>{if(CUR==='pos'||CUR==='purch')go();});}catch(e){}
-let CART_LAST=null,PC_LAST=null;const DRW={open:(()=>{try{return localStorage.getItem('alg_drw')==='1'}catch(e){return false}})()};
+let CART_LAST=null,PC_LAST=null;
+const DRAFT_K={c:'alg_draft_cart',p:'alg_draft_pc'};let DRAFT_OK=false;
+function draftSave(){if(!DRAFT_OK)return;try{localStorage.setItem(DRAFT_K.c,cart.lines.length||cart.editId?JSON.stringify(cart):'');localStorage.setItem(DRAFT_K.p,pc.lines.length||pc.editId?JSON.stringify(pc):'');}catch(e){}}
+function draftLoad(){if(DRAFT_OK)return;DRAFT_OK=true;try{const c=localStorage.getItem(DRAFT_K.c),p=localStorage.getItem(DRAFT_K.p);let n=0;
+  if(c){const o=JSON.parse(c);if(o&&Array.isArray(o.lines)&&(o.lines.length||o.editId)){cart=Object.assign(newCart(o.kind||'sale'),o);n+=o.lines.length;}}
+  if(p){const o=JSON.parse(p);if(o&&Array.isArray(o.lines)&&(o.lines.length||o.editId)){pc=Object.assign(newPC(),o);n+=o.lines.length;}}
+  if(n)setTimeout(()=>toast('↩️ رجّعتلك الفاتورة اللي كانت مفتوحة قبل ما البرنامج يتقفل',4500),300);}catch(e){}}
+addEventListener('beforeunload',()=>draftSave());addEventListener('pagehide',()=>draftSave());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)draftSave();});const DRW={open:(()=>{try{return localStorage.getItem('alg_drw')==='1'}catch(e){return false}})()};
 function drwToggle(){DRW.open=!DRW.open;try{localStorage.setItem('alg_drw',DRW.open?'1':'0')}catch(e){}CUR==='purch'?drawPC():renderSum();dkFit();}
 function dkZoom(){const z=isDesk()&&innerWidth<1366?Math.max(.72,Math.round(innerWidth/1366*100)/100):1;DK_Z=z;const v=document.getElementById('view');if(v)v.style.zoom=z===1?'':String(z);}
 let DK_Z=1;
@@ -1679,12 +1689,12 @@ function renderCartDsk(box){const n=cart.lines.length;
   <span class="qty"><button onclick="stepLine(${i},-1)">−</button><input inputmode="decimal" value="${l.qty}" oninput="updLine(${i},'qty',this.value)" onfocus="this.select()"><button onclick="stepLine(${i},1)">+</button></span>
   <input class="cellinp" inputmode="decimal" value="${l.price}" oninput="updLine(${i},'price',this.value)" onfocus="this.select()"><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b><button class="btn xs red" onclick="delLine(${i})">✕</button></div>`;}).join('');}
 function renderSumDsk(){const c=cust(cart.cid),sale=cart.kind==='sale';
-  $('#dkBar').innerHTML=`<div class="dk-seg"><button class="${sale?'on':''}" onclick="setKind('sale')">🛒 بيع</button><button class="${!sale?'on':''}" onclick="setKind('return')">↩️ مرتجع</button><button onclick="showHeld()">⏸️ معلّقة (${S.held.length})</button></div>
+  $('#dkBar').innerHTML=`<span class="dk-no ${sale?'':'ret'}">${cart.editId?'تعديل ':''}${sale?'فاتورة':'مرتجع'} <b>${cart.editId?cart.editNo:(sale?S.set.nextInv:S.set.nextRet)}</b></span><div class="dk-seg"><button class="${sale?'on':''}" onclick="setKind('sale')">🛒 بيع</button><button class="${!sale?'on':''}" onclick="setKind('return')">↩️ مرتجع</button><button onclick="showHeld()">⏸️ معلّقة (${S.held.length})</button></div>
    ${whSel(cart.wh,"setCartWh(this.value)",sale?'🏬 بيع من':'🏬 يرجع لـ')}
    <div class="dk-seg"><button class="${cart.ptype==='retail'?'on':''}" onclick="setPtype('retail')">قطاعي</button><button class="${cart.ptype==='whole'?'on':''}" onclick="setPtype('whole')">جملة</button></div>
    ${sale?'<button type="button" id="sMode" class="pay-mode" onclick="sMode()"></button>':''}<span class="dk-sp"></span>
    <button class="btn pri" onclick="saveInvoice(true)">🖨️ حفظ وطباعة <small>F9</small></button><button class="btn blue" onclick="saveInvoice(false)">💾 حفظ <small>F10</small></button>
-   <button class="btn ghost" onclick="invSearch('sale')">✏️ تعديل فاتورة</button><button class="btn ghost" onclick="holdCart()">⏸️ تعليق</button><button class="btn ghost" style="color:var(--red)" onclick="clearCart()">🗑️ مسح</button>`;
+   <button class="btn ghost" onclick="invSearch('sale')">✏️ تعديل فاتورة</button><button class="btn ghost" onclick="holdCart()">⏸️ تعليق</button><button class="btn ghost" style="color:var(--red)" onclick="clearCart()">🗑️ مسح</button><button class="dk-who" onclick="pickCustomer()">👤 <b>${c?esc(c.name):'عميل نقدي'}</b>${c?` <small class="${bal('c',c.id)>0?'neg':''}">${fm(bal('c',c.id))}</small>`:' <small>اختار عميل</small>'}</button>`;
   $('#posBot').innerHTML=`<span>الإجمالي (<span id="sCnt"></span> صنف) <b id="sTot"></b></span>
    <label>خصم <input inputmode="decimal" id="sDisc" class="inp" value="${cart.disc||''}" placeholder="0" oninput="cart.disc=N(this.value);refreshSum()"></label>
    <label id="sPaidRow">${sale?'المدفوع':'المرتجع نقداً'} <input inputmode="decimal" id="sPaid" class="inp" placeholder="0" value="${cart.paid??''}" oninput="cart.paid=this.value===''?(cart.kind==='sale'?0:null):N(this.value);refreshSum()" onfocus="this.select()"></label>
@@ -1705,13 +1715,13 @@ function drawPCDsk(){const n=pc.lines.length;
   $('#pcBox').innerHTML=!n?'<div class="empty">🚚 اكتب الكود في السطر اللي فوق أو امسح الباركود</div>':pc.lines.map((l,i)=>{const it=item(l.iid),bc=l.bar||itemBar(it)||l.code;return`<div class="dk-row${l.iid===PC_LAST?' last':''}"><span class="muted">${n-i}</span><span class="dk-code" title="نسخ" onclick="copyText(this.textContent)">${esc(bc||'')}</span><span class="dk-name"><b>${esc(l.name)}</b>${multiWh()&&pc.wh!=='main'?` <small class="muted">في ${esc(whName(pc.wh))}: ${f(whQty(it,pc.wh))}</small>`:''}</span><span class="muted">${f(it?.qty)}</span>
   <input class="cellinp" inputmode="decimal" value="${l.qty}" oninput="pcUpd(${i},'qty',this.value)" onfocus="this.select()"><input class="cellinp" inputmode="decimal" value="${l.buy}" oninput="pcUpd(${i},'buy',this.value)" onfocus="this.select()"><input class="cellinp" inputmode="decimal" value="${N(l.disc)||''}" placeholder="0" oninput="pcUpd(${i},'disc',this.value)" onfocus="this.select()"><b id="pt${i}">${f(N(l.qty)*lnNet(l))}</b><button class="btn xs red" onclick="pc.lines.splice(${i},1);drawPC()">✕</button></div>`;}).join('');
   const s=supp(pc.sid),pcs=pc.lines.reduce((a,l)=>a+N(l.qty),0),lbl=$('#pcLbl')?$('#pcLbl').checked:true;
-  $('#dkBar').innerHTML=`<div class="dk-seg"><button class="on">+ فاتورة جديدة</button><button onclick="location.hash='purch/list'">📋 الفواتير (${S.purchases.length})</button></div>
+  $('#dkBar').innerHTML=`<span class="dk-no pur">${pc.editId?'تعديل ':''}مشتريات <b>${pc.editId?pc.editNo:S.set.nextPur}</b></span><div class="dk-seg"><button class="on">+ فاتورة جديدة</button><button onclick="location.hash='purch/list'">📋 الفواتير (${S.purchases.length})</button></div>
    ${whSel(pc.wh,"pc.wh=this.value;S.set.purWh=this.value;saveSet();drawPC()",'🏬 يدخل مخزن')}
    <label class="dk-fld">رقم فاتورة المورد <input class="inp" value="${esc(pc.supInv)}" oninput="pc.supInv=this.value"></label>
    <label class="dk-fld">التاريخ <input type="date" class="inp" value="${pc.date}" oninput="pc.date=this.value"></label>
    <button type="button" id="pcMode" class="pay-mode" onclick="pcMode()"></button><span class="dk-sp"></span>
    <button class="btn green" onclick="savePurch()">💾 حفظ وإضافة للمخزن</button><button class="btn navy" onclick="pcLabels()">🏷️ طباعة الباركود</button>
-   <button class="btn ghost" onclick="invSearch('purch')">✏️ تعديل فاتورة</button><button class="btn ghost" onclick="itemForm(null,it=>pcAddQ(it,1,null))">+ صنف جديد</button><button class="btn ghost" style="color:var(--red)" onclick="pc=newPC();drawPC()">🗑️ مسح</button>`;
+   <button class="btn ghost" onclick="invSearch('purch')">✏️ تعديل فاتورة</button><button class="btn ghost" onclick="itemForm(null,it=>pcAddQ(it,1,null))">+ صنف جديد</button><button class="btn ghost" style="color:var(--red)" onclick="pc=newPC();drawPC()">🗑️ مسح</button><button class="dk-who" onclick="pickCustomer(id=>{pc.sid=id;drawPC()},'s')">🏭 <b>${s?esc(s.name):'اختار المورد'}</b>${s?` <small>له ${fm(bal('s',s.id))}</small>`:''}</button>`;
   $('#pcSum').innerHTML=`<span>${n} صنف · ${f(pcs)} قطعة</span><label><input type="checkbox" class="chk" id="pcLbl" ${lbl?'checked':''}> اطبع باركود بعد الحفظ</label>
    <label id="pcPRow">المدفوع للمورد <input inputmode="decimal" id="pcP" class="inp" placeholder="0" oninput="pc.paid=N(this.value);pcRefresh()" onfocus="this.select()"></label>
    <span>المتبقي للمورد <b id="pcR"></b></span><div class="dk-net">إجمالي الفاتورة <b id="pcT"></b></div>`;
@@ -1726,7 +1736,7 @@ function addToCart(it){if(isDesk()&&$('#dkBar'))return posAddQ(it,1,null);
   if(cart.kind==='sale'&&N(l.qty)>N(it.qty))toast(`⚠️ الكمية أكبر من الرصيد (${f(it.qty)})`);
   beep();renderCart();
 }
-function pgPos(){if(isDesk())return pgPosDsk();
+function pgPos(){draftLoad();if(isDesk())return pgPosDsk();
   const sale=cart.kind==='sale';document.body.classList.toggle('m-ret',!sale);
   view().innerHTML=`${sale?'':'<div class="mode-band ret">↩️ مرتجع مبيعات — البضاعة راجعة من العميل</div>'}<div class="page-h"><h2>${sale?'نقطة البيع':'مرتجع مبيعات'}</h2><small>${cart.editId?(sale?'تعديل فاتورة رقم ':'تعديل مرتجع رقم ')+cart.editNo:sale?'فاتورة رقم '+S.set.nextInv:'مرتجع رقم '+S.set.nextRet}${cart.refNo?' — عن فاتورة '+cart.refNo:''}</small><button class="btn sm ghost srch" onclick="invSearch('sale')">🔍 بحث بكود الفاتورة</button></div>
   ${cart.editId?`<div class="edit-bar">✏️ بتعدّل ${sale?'فاتورة البيع':'المرتجع'} رقم ${cart.editNo} — عدّل الأصناف ودوس «حفظ»<button class="btn sm ghost" onclick="cancelEdit()">إلغاء التعديل</button></div>`:''}
@@ -1791,7 +1801,7 @@ function renderSum(){
   refreshSum();
 }
 function sMode(){cart.paid=cart.paid==null?0:null;refreshSum();if(cart.paid!=null){const p=$('#sPaid');if(p){p.value='';p.focus();}}}
-function refreshSum(){
+function refreshSum(){setTimeout(draftSave,0);
   const t=totals(),p=$('#sPaid');if(!$('#sTot'))return;
   $('#sCnt').textContent=cart.lines.length;$('#sTot').textContent=f(t.total);$('#sNet').textContent=fm(t.net);
   const sm=$('#sMode'),cash=cart.paid==null;if(sm){sm.className='pay-mode '+(cash?'cash':'credit');sm.innerHTML=cash?'💵 نقدي':'🕒 آجل';const rw=$('#sPaidRow');if(rw)rw.style.display=cash?'none':'';}
@@ -2156,7 +2166,7 @@ function newPC(){return{wh:(S.set&&S.set.purWh)||'main',lines:[],sid:null,supInv
 const lnNet=l=>r2(N(l.buy)*(1-Math.min(100,Math.max(0,N(l.disc)))/100));
 function pcTot(){const total=r2(pc.lines.reduce((s,l)=>s+N(l.qty)*lnNet(l),0));const paid=pc.paid==null?total:r2(pc.paid);return{total,paid,rem:r2(total-paid)};}
 function pgPurch(tab){
-  if(tab==='list')return pgPurchList();if(isDesk())return pgPurchDsk();document.body.classList.add('m-pur');
+  if(tab==='list')return pgPurchList();draftLoad();if(isDesk())return pgPurchDsk();document.body.classList.add('m-pur');
   view().innerHTML=`<div class="mode-band pur">🚚 فاتورة مشتريات — شراء من مورد</div><div class="page-h"><h2>فاتورة مشتريات</h2><small>${pc.editId?'تعديل فاتورة رقم '+pc.editNo:'رقم '+S.set.nextPur}</small><button class="btn sm ghost srch" onclick="invSearch('purch')">🔍 بحث بكود الفاتورة</button></div>
   ${pc.editId?`<div class="edit-bar">✏️ بتعدّل فاتورة المشتريات رقم ${pc.editNo} — عدّل الأصناف ودوس «حفظ»<button class="btn sm ghost" onclick="pc=newPC();pgPurch();toast('اتلغى التعديل')">إلغاء التعديل</button></div>`:''}
   <div class="tabs"><button class="on">+ فاتورة جديدة</button><button onclick="location.hash='purch/list'">📋 فواتير المشتريات (${S.purchases.length})</button><button onclick="location.hash='anal/pur'">📈 تحليل الفواتير</button></div>${btBar('label')}
@@ -2186,7 +2196,7 @@ function pcLabelList(lines,sup){const w=S.set.labelPriceType==='whole';return li
 function pcLabels(){if(!pc.lines.length)return toast('ضيف أصناف للفاتورة الأول');labelList=pcLabelList(pc.lines,supp(pc.sid)?.name);labelFrom='purch';location.hash='labels';}
 function pcUpd(i,k,v){pc.lines[i][k]=N(v);const e=$('#pt'+i);if(e)e.textContent=f(N(pc.lines[i].qty)*lnNet(pc.lines[i]));pcRefresh();}
 function pcMode(){pc.paid=pc.paid==null?0:null;pcRefresh();if(pc.paid!=null){const p=$('#pcP');if(p){p.value='';p.focus();}}}
-function pcRefresh(){const t=pcTot(),p=$('#pcP');if(!p)return;$('#pcT').textContent=fm(t.total);const cash=pc.paid==null,b=$('#pcMode'),row=$('#pcPRow');
+function pcRefresh(){setTimeout(draftSave,0);const t=pcTot(),p=$('#pcP');if(!p)return;$('#pcT').textContent=fm(t.total);const cash=pc.paid==null,b=$('#pcMode'),row=$('#pcPRow');
   if(b){b.className='pay-mode '+(cash?'cash':'credit');b.innerHTML=cash?'💵 نقدي':'🕒 آجل';}if(row)row.style.display=cash?'none':'';
   if(!cash&&document.activeElement!==p)p.value=pc.paid?pc.paid:'';$('#pcR').textContent=fm(t.rem);}
 async function savePurch(){
