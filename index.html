@@ -467,6 +467,10 @@ body.dsk .page-h{display:none}
 .dk-foot{position:sticky;bottom:0;z-index:7;margin-top:10px;background:#0f2a4d;color:#fff;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;padding:10px 18px;font-size:15px}.dk-foot.pur{background:#1d7a45}
 .dk-foot b{font-size:18px}.dk-foot label{display:flex;align-items:center;gap:8px}.dk-foot .inp{width:110px;height:36px;margin:0;color:#13233b}
 .dk-net{margin-inline-start:auto;background:#f08c1a;color:#0f2a4d;border-radius:10px;padding:4px 22px;font-weight:800}.dk-net b{font-size:28px}.dk-foot.pur .dk-net{background:#fff;color:#1d7a45}
+@media (max-width:980px){.dk-row{min-width:0;grid-template-columns:28px 92px minmax(110px,1fr) 48px 112px 78px 78px 30px;gap:6px;padding:6px 8px;font-size:14px}.dk-tbl.pur .dk-row{grid-template-columns:28px 96px minmax(110px,1fr) 46px 64px 78px 54px 80px 30px}
+.dk-name b{font-size:14.5px}.dk-code{font-size:12.5px}.dk-row .qty button{width:24px;height:26px}.dk-row .qty input{width:40px;height:28px}.dk-row .cellinp{height:30px;padding:2px}.dk-in{height:32px;font-size:13px;padding:0 5px}
+.dk-foot{gap:6px 16px;padding:8px 12px;font-size:14px}.dk-foot b{font-size:16px}.dk-foot .inp{width:84px;height:32px}.dk-net{padding:2px 14px}.dk-net b{font-size:22px}
+.dk-drw.open{width:250px;flex-basis:250px}.dk-bar{gap:5px;padding:6px 8px}.dk-bar .btn{padding:6px 8px;font-size:13px}.dk-seg button{padding:5px 8px;font-size:13px}.dk-fld .inp{width:104px}}
 </style>
 </head>
 <body>
@@ -484,7 +488,7 @@ body.dsk .page-h{display:none}
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.0</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -1643,8 +1647,10 @@ const DSK_MQ=matchMedia('(min-width:760px) and (hover:hover) and (pointer:fine)'
 try{DSK_MQ.addEventListener('change',()=>{if(CUR==='pos'||CUR==='purch')go();});}catch(e){}
 let CART_LAST=null,PC_LAST=null;const DRW={open:(()=>{try{return localStorage.getItem('alg_drw')==='1'}catch(e){return false}})()};
 function drwToggle(){DRW.open=!DRW.open;try{localStorage.setItem('alg_drw',DRW.open?'1':'0')}catch(e){}CUR==='purch'?drawPC():renderSum();dkFit();}
-function dkFit(){const b=document.querySelector('.dk-tbl');if(!b)return;const top=b.getBoundingClientRect().top,ft=document.querySelector('.dk-foot');b.style.height=Math.max(220,innerHeight-top-(ft?ft.offsetHeight:0)-12)+'px';}
-addEventListener('resize',()=>dkFit());
+function dkZoom(){const z=isDesk()&&innerWidth<1366?Math.max(.72,Math.round(innerWidth/1366*100)/100):1;DK_Z=z;const v=document.getElementById('view');if(v)v.style.zoom=z===1?'':String(z);}
+let DK_Z=1;
+function dkFit(){const b=document.querySelector('.dk-tbl');if(!b)return;const top=b.getBoundingClientRect().top,ft=document.querySelector('.dk-foot'),fh=ft?ft.getBoundingClientRect().height:0;b.style.height=Math.max(220,(innerHeight-top-fh-12*DK_Z)/DK_Z)+'px';}
+addEventListener('resize',()=>{dkZoom();dkFit();});dkZoom();try{DSK_MQ.addEventListener('change',dkZoom);}catch(e){}
 const DK_AR='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M13 6l-6 6 6 6M19 6l-6 6 6 6"/></svg>';
 const DK_AL='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 6l6 6-6 6M5 6l6 6-6 6"/></svg>';
 function dkDrawer(label,name,inner){return DRW.open?`<aside class="dk-drw open"><button class="dk-close" onclick="drwToggle()">${DK_AL} اقفل</button>${inner}</aside>`:`<button class="dk-drw" onclick="drwToggle()" title="افتح ${label} وآخر الفواتير">${DK_AR}<span>${label}: ${esc(name)}</span></button>`;}
