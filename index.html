@@ -476,6 +476,9 @@ body.dsk .page-h{display:none}
 .dk-name b{font-size:14.5px}.dk-code{font-size:12.5px}.dk-row .qty button{width:24px;height:26px}.dk-row .qty input{width:40px;height:28px}.dk-row .cellinp{height:30px;padding:2px}.dk-in{height:32px;font-size:13px;padding:0 5px}
 .dk-foot{gap:6px 16px;padding:8px 12px;font-size:14px}.dk-foot b{font-size:16px}.dk-foot .inp{width:84px;height:32px}.dk-net{padding:2px 14px}.dk-net b{font-size:22px}
 .dk-drw.open{width:250px;flex-basis:250px}.dk-bar{gap:5px;padding:6px 8px}.dk-bar .btn{padding:6px 8px;font-size:13px}.dk-seg button{padding:5px 8px;font-size:13px}.dk-fld .inp{width:104px}}
+.dt-in{min-width:150px;font-weight:700}.dt-old{background:#fff4e5!important;border-color:#f08c1a!important;color:#b25a00!important}
+.dk-fld .dt-in{padding:6px 8px}
+.wa-btn{background:#25d366;color:#fff;border-color:#25d366}.wa-btn:hover{filter:brightness(.95)}
 </style>
 </head>
 <body>
@@ -926,6 +929,12 @@ function pdfFromCanvas(cv){
   return new Blob(parts,{type:'application/pdf'});
 }
 // رسم الفاتورة على Canvas (عشان العربي يطلع مظبوط في الـ PDF)
+function invPrev(inv,isPurch){const party=isPurch?'s':'c',pid=isPurch?inv.sid:inv.cid;if(!pid)return null;const t=inv.created||((inv.date||'')+'T'+(inv.time||'00:00'));let prev=0;
+  for(const e of S.ledger){if(e.party!==party||e.pid!==pid||e.ref===inv.id)continue;if((e.created||e.date||'')<t)prev+=N(e.amt);}return r2(prev);}
+function invPB(inv,isPurch){const party=isPurch?'s':'c',pid=isPurch?inv.sid:inv.cid;if(!pid||inv.kind==='return')return null;
+  const t=inv.created||((inv.date||'')+'T'+(inv.time||'00:00'));let prev=0,me=0,hit=false;
+  for(const e of S.ledger){if(e.party!==party||e.pid!==pid)continue;if(e.ref===inv.id){me+=N(e.amt);hit=true;continue;}if((e.created||e.date||'')<t)prev+=N(e.amt);}
+  if(!hit)me=N(inv.rem);return{prev:r2(prev),after:r2(prev+me),lbl:isPurch?'الإجمالي الباقي ليه':'الإجمالي الباقي عليه',sub:!isPurch&&N(inv.disc)};}
 function invoiceCanvas(inv,isPurch=false){
   const W=1240,P=70,RH=52,L=inv.lines;
   const H=470+(L.length+1)*RH+430;
@@ -955,8 +964,10 @@ function invoiceCanvas(inv,isPurch=false){
   x.strokeStyle='#0f2a4d';x.lineWidth=2;x.beginPath();x.moveTo(P,y-RH/2);x.lineTo(W-P,y-RH/2);x.stroke();
   y+=30;const bx=P,bw=480;
   const rows=[['الإجمالي',inv.total]];if(!isPurch&&N(inv.disc))rows.push(['الخصم',inv.disc]);
-  rows.push(['الصافي',isPurch?inv.total:inv.net,1],[inv.kind==='return'?'المرتجع نقداً':'المدفوع',inv.paid],[inv.kind==='return'?'خُصم من الحساب':'المتبقي',inv.rem]);
-  if(inv.balAfter!=null)rows.push([isPurch?'إجمالي المستحق للمورد':'إجمالي رصيد العميل',inv.balAfter]);
+  const pb=invPB(inv,isPurch);
+  if(pb){if(pb.sub)rows.push(['بعد الخصم',inv.net]);rows.push(['رصيد سابق',pb.prev],['المدفوع',inv.paid],[pb.lbl,pb.after,1]);}
+  else{rows.push(['الصافي',isPurch?inv.total:inv.net,1],[inv.kind==='return'?'المرتجع نقداً':'المدفوع',inv.paid],[inv.kind==='return'?'خُصم من الحساب':'المتبقي',inv.rem]);
+  if(inv.balAfter!=null){const pv=invPrev(inv,isPurch);if(pv!=null)rows.push(['السابق عليه',pv]);rows.push([isPurch?'إجمالي المستحق للمورد':'إجمالي رصيد العميل',inv.balAfter]);}}
   rows.forEach(r=>{if(r[2]){x.fillStyle='#0f2a4d';x.fillRect(bx,y-24,bw,48);F(28,1);T(r[0],bx+bw-16,y,'right','#fff');T(fm(r[1]),bx+16,y,'left','#fff');}
     else{F(25);T(r[0],bx+bw-16,y);T(fm(r[1]),bx+16,y,'left');x.strokeStyle='#dde3ec';x.lineWidth=1;x.beginPath();x.moveTo(bx,y+24);x.lineTo(bx+bw,y+24);x.stroke();}y+=50;});
   F(22);T(S.set.footer||'',W/2,H-70,'center','#444');F(18);
@@ -974,7 +985,7 @@ function invoiceHTML(inv,fmt,isPurch=false){
   const ttl=isPurch?'فاتورة مشتريات':inv.kind==='return'?'مرتجع مبيعات':'فاتورة بيع';
   const pr=l=>isPurch?l.buy:l.price;
   const who=isPurch?['المورد',inv.sname||'نقدي']:['العميل',inv.cname||'نقدي'];
-  const net=isPurch?inv.total:inv.net;
+  const net=isPurch?inv.total:inv.net,pb=invPB(inv,isPurch);
   if(fmt==='a4'){
     return `<div class="a4"><div class="hd"><div>${rcLogoOn()?`<img src="${LOGO_URL}" alt="" style="height:130px;display:block">`:`<h1>${esc(S.set.shop)}</h1>`}<div>${esc(S.set.phone)}</div><div>${esc(S.set.addr)}</div></div><div class="ttl">${ttl}<br><span style="font-size:14px">رقم ${inv.no}</span></div></div>
     <div class="info"><div><b>${who[0]}:</b> ${esc(who[1])}</div><div><b>التاريخ:</b> ${ltr(inv.date+' '+(inv.time||''))}</div>
@@ -982,8 +993,8 @@ function invoiceHTML(inv,fmt,isPurch=false){
     <table><thead><tr><th class="n">#</th><th>الكود</th><th>الصنف</th><th class="n">الكمية</th><th class="n">السعر</th><th class="n">الإجمالي</th></tr></thead><tbody>
     ${inv.lines.map((l,i)=>`<tr><td class="n">${i+1}</td><td>${esc(l.code||'')}</td><td>${esc(l.name)}</td><td class="n">${f(l.qty)}</td><td class="n">${f(pr(l))}</td><td class="n">${f(N(l.qty)*N(pr(l)))}</td></tr>`).join('')}</tbody></table>
     <div class="tot"><div><span>الإجمالي</span><b>${fm(inv.total)}</b></div>${!isPurch&&N(inv.disc)?`<div><span>الخصم</span><b>${fm(inv.disc)}</b></div>`:''}
-    <div class="net"><span>الصافي</span><span>${fm(net)}</span></div><div><span>${inv.kind==='return'?'المرتجع نقداً':'المدفوع'}</span><b>${fm(inv.paid)}</b></div><div><span>${inv.kind==='return'?'خُصم من الحساب':'المتبقي'}</span><b>${fm(inv.rem)}</b></div>
-    ${inv.balAfter!=null?`<div><span>${isPurch?'إجمالي المستحق للمورد':'إجمالي رصيد العميل'}</span><b>${fm(inv.balAfter)}</b></div>`:''}</div>
+    ${pb?`${pb.sub?`<div><span>بعد الخصم</span><b>${fm(inv.net)}</b></div>`:''}<div><span>رصيد سابق</span><b>${fm(pb.prev)}</b></div><div><span>المدفوع</span><b>${fm(inv.paid)}</b></div><div class="net"><span>${pb.lbl}</span><span>${fm(pb.after)}</span></div>`:`<div class="net"><span>الصافي</span><span>${fm(net)}</span></div><div><span>${inv.kind==='return'?'المرتجع نقداً':'المدفوع'}</span><b>${fm(inv.paid)}</b></div><div><span>${inv.kind==='return'?'خُصم من الحساب':'المتبقي'}</span><b>${fm(inv.rem)}</b></div>
+    ${inv.balAfter!=null?`${invPrev(inv,isPurch)!=null?`<div><span>السابق عليه</span><b>${fm(invPrev(inv,isPurch))}</b></div>`:''}<div><span>${isPurch?'إجمالي المستحق للمورد':'إجمالي رصيد العميل'}</span><b>${fm(inv.balAfter)}</b></div>`:''}`}</div>
     <div class="sig"><div>توقيع المستلم: ..................</div><div>الختم: ..................</div></div><div class="foot">${esc(S.set.footer)}</div></div>`;
   }
   const cnt=inv.lines.reduce((a,l)=>a+N(l.qty),0);
@@ -993,8 +1004,9 @@ function invoiceHTML(inv,fmt,isPurch=false){
   <table><colgroup><col><col style="width:9mm"><col style="width:13mm"><col style="width:15mm"></colgroup><thead><tr><th>الصنف</th><th class="n">ك</th><th class="n">السعر</th><th class="n">الإجمالي</th></tr></thead><tbody>
   ${inv.lines.map(l=>`<tr><td class="nm">${esc(l.name)}${l.code&&S.set.rcCode!==false?`<small>${esc(l.code)}</small>`:''}</td><td class="n">${f(l.qty)}</td><td class="n">${f(pr(l))}</td><td class="n"><b>${f(N(l.qty)*N(pr(l)))}</b></td></tr>`).join('')}</tbody></table>
   <div class="tr"><span>عدد الأصناف / القطع</span><b>${inv.lines.length} / ${f(cnt)}</b></div><div class="tr"><span>الإجمالي</span><b>${f(inv.total)}</b></div>${!isPurch&&N(inv.disc)?`<div class="tr"><span>${N(inv.disc)>0?'الخصم':'إضافات'}</span><b>${f(Math.abs(inv.disc))}</b></div>`:''}
-  <div class="tr big"><span>الصافي</span><span>${fm(net)}</span></div><div class="tr"><span>${inv.kind==='return'?'المرتجع نقداً':'المدفوع'}</span><b>${f(inv.paid)}</b></div>${N(inv.rem)?`<div class="tr"><span>${inv.kind==='return'?'خُصم من الحساب':'المتبقي'}</span><b>${f(inv.rem)}</b></div>`:''}
-  ${inv.balAfter!=null&&S.set.rcBal!==false?`<div class="tr"><span>إجمالي الرصيد</span><b>${f(inv.balAfter)}</b></div>`:''}${S.set.footer?`<div class="rc-ft">${esc(S.set.footer)}</div>`:''}${inv.user&&S.set.rcUser?`<div class="c" style="font-size:10px">الكاشير: ${esc(inv.user)}</div>`:''}${S.set.rcBar!==false?code128SVG(String(inv.no)):''}</div>`;
+  ${pb?`${pb.sub?`<div class="tr"><span>بعد الخصم</span><b>${f(inv.net)}</b></div>`:''}<div class="tr"><span>رصيد سابق</span><b>${f(pb.prev)}</b></div><div class="tr"><span>المدفوع</span><b>${f(inv.paid)}</b></div><div class="tr big"><span>${pb.lbl}</span><span>${fm(pb.after)}</span></div>`:`<div class="tr big"><span>الصافي</span><span>${fm(net)}</span></div><div class="tr"><span>${inv.kind==='return'?'المرتجع نقداً':'المدفوع'}</span><b>${f(inv.paid)}</b></div>${N(inv.rem)?`<div class="tr"><span>${inv.kind==='return'?'خُصم من الحساب':'المتبقي'}</span><b>${f(inv.rem)}</b></div>`:''}
+  ${inv.balAfter!=null&&S.set.rcBal!==false?`${invPrev(inv,isPurch)!=null?`<div class="tr"><span>السابق عليه</span><b>${f(invPrev(inv,isPurch))}</b></div>`:''}<div class="tr"><span>إجمالي الرصيد</span><b>${f(inv.balAfter)}</b></div>`:''}`}
+  ${S.set.footer?`<div class="rc-ft">${esc(S.set.footer)}</div>`:''}${inv.user&&S.set.rcUser?`<div class="c" style="font-size:10px">الكاشير: ${esc(inv.user)}</div>`:''}${S.set.rcBar!==false?code128SVG(String(inv.no)):''}</div>`;
 }
 async function printInvoice(inv,fmt,isPurch=false){
   fmt=fmt==='a4'?'a4':'80';
@@ -1014,8 +1026,10 @@ function invoiceText(inv,isPurch=false){
   t+=(isPurch?'المورد: '+(inv.sname||''):'العميل: '+(inv.cname||'نقدي'))+'\n-----------------\n';
   inv.lines.forEach(l=>{const p=isPurch?l.buy:l.price;t+=`${l.name}\n  ${f(l.qty)} × ${f(p)} = ${f(N(l.qty)*N(p))}\n`;});
   t+='-----------------\n';if(!isPurch&&N(inv.disc))t+=`الخصم: ${f(inv.disc)}\n`;
-  t+=`*الصافي: ${fm(isPurch?inv.total:inv.net)}*\nالمدفوع: ${fm(inv.paid)}\n`;if(N(inv.rem))t+=`المتبقي: ${fm(inv.rem)}\n`;
-  if(inv.balAfter!=null)t+=`إجمالي الرصيد: ${fm(inv.balAfter)}\n`;if(S.set.phone)t+=`\n📞 ${S.set.phone}`;return t;
+  const pb=invPB(inv,isPurch);
+  if(pb){t+=`الإجمالي: ${fm(inv.total)}\n`;if(pb.sub)t+=`بعد الخصم: ${fm(inv.net)}\n`;t+=`رصيد سابق: ${fm(pb.prev)}\nالمدفوع: ${fm(inv.paid)}\n*${pb.lbl}: ${fm(pb.after)}*\n`;}
+  else{t+=`*الصافي: ${fm(isPurch?inv.total:inv.net)}*\nالمدفوع: ${fm(inv.paid)}\n`;if(N(inv.rem))t+=`المتبقي: ${fm(inv.rem)}\n`;
+  if(inv.balAfter!=null){const pv=invPrev(inv,isPurch);if(pv!=null)t+=`السابق عليه: ${fm(pv)}\n`;t+=`إجمالي الرصيد: ${fm(inv.balAfter)}\n`;}}if(S.set.phone)t+=`\n📞 ${S.set.phone}`;return t;
 }
 function invoicePDF(inv,isPurch=false){return pdfFromCanvas(invoiceCanvas(inv,isPurch));}
 function pdfName(inv,isPurch){return (isPurch?'مشتريات-':inv.kind==='return'?'مرتجع-':'فاتورة-')+inv.no+'.pdf';}
@@ -1300,7 +1314,7 @@ function btModal(role){
 }
 function btTest(role){
   if(role==='cash')return printInvoice({no:0,kind:'sale',date:today(),time:nowT(),cname:'عميل تجريبي',ptype:'retail',lines:[{name:'فلتر زيت تجريبي',code:'1',qty:2,price:50}],total:100,disc:0,net:100,paid:100,rem:0},'80');
-  lbPrintList([{it:{id:'test',name:'صنف تجريبي',code:'1001',barcode:'200000001001',retail:100},n:1,price:100,sup:'مورد تجريبي'}]);
+  lbPrintList([{it:{id:'test',name:'صنف تجريبي',code:'1001',barcode:'200000001001',retail:100},n:1,price:100,sup:''}]);
 }
 // تحويل الرسمة لنقط أبيض وأسود
 function canvasMono(cv){
@@ -1348,10 +1362,12 @@ function receiptCanvas(inv,isPurch=false){
     RL(ltr(f(l.qty)+' × '+f(pr)),f(N(l.qty)*N(pr)),0,fs-1);y+=3;});
   HR();RL('الإجمالي ('+inv.lines.length+' صنف)',f(inv.total),0);
   if(!isPurch&&N(inv.disc))RL('الخصم',f(inv.disc),0);
-  y+=4;x.fillRect(P,y,W-2*P,lh+16);x.fillStyle='#fff';F(fs+4,1);x.textAlign='right';x.fillText('الصافي',W-P-10,y+8);x.textAlign='left';x.fillText(fm(net),P+10,y+8);x.fillStyle='#000';y+=lh+26;
+  const pb=invPB(inv,isPurch),BX=(t,v)=>{y+=4;x.fillRect(P,y,W-2*P,lh+16);x.fillStyle='#fff';F(fs+4,1);x.textAlign='right';x.fillText(t,W-P-10,y+8);x.textAlign='left';x.fillText(v,P+10,y+8);x.fillStyle='#000';y+=lh+26;};
+  if(pb){if(pb.sub)RL('بعد الخصم',f(inv.net),0);RL('رصيد سابق',f(pb.prev),0);RL('المدفوع',f(inv.paid),0);BX(pb.lbl,fm(pb.after));}
+  else{BX('الصافي',fm(net));
   RL(inv.kind==='return'?'المرتجع نقداً':'المدفوع',f(inv.paid),0);
   if(N(inv.rem))RL(inv.kind==='return'?'خُصم من الحساب':'المتبقي',f(inv.rem),1);
-  if(inv.balAfter!=null)RL('إجمالي الرصيد',f(inv.balAfter),1);
+  if(inv.balAfter!=null){const pv=invPrev(inv,isPurch);if(pv!=null)RL('السابق عليه',f(pv),0);RL('إجمالي الرصيد',f(inv.balAfter),1);}}
   HR();if(S.set.footer)C(S.set.footer,fs-3);
   y+=8;drawBarcode(x,String(inv.no),W*.2,y,W*.6,56);y+=70;
   const o=document.createElement('canvas');o.width=W;o.height=y;o.getContext('2d').drawImage(c,0,0);return o;
@@ -1706,6 +1722,7 @@ function renderCartDsk(box){const n=cart.lines.length;
 function renderSumDsk(){const c=cust(cart.cid),sale=cart.kind==='sale';
   $('#dkBar').innerHTML=`<span id="dkNo" class="dk-no ${sale?'':'ret'}">${cart.editId?'تعديل ':''}${sale?'فاتورة':'مرتجع'} <b>${curNo()}</b></span><div class="dk-seg"><button class="${sale?'on':''}" onclick="setKind('sale')">🛒 بيع</button><button class="${!sale?'on':''}" onclick="setKind('return')">↩️ مرتجع</button><button onclick="showHeld()">⏸️ معلّقة (${S.held.length})</button></div>
    ${whSel(cart.wh,"setCartWh(this.value)",sale?'🏬 بيع من':'🏬 يرجع لـ')}
+   ${dtFld(cart.date,'cartDate(this.value)',1)}
    <div class="dk-seg"><button class="${cart.ptype==='retail'?'on':''}" onclick="setPtype('retail')">قطاعي</button><button class="${cart.ptype==='whole'?'on':''}" onclick="setPtype('whole')">جملة</button></div>
    ${sale?'<button type="button" id="sMode" class="pay-mode" onclick="sMode()"></button>':''}<span class="dk-sp"></span>
    <button class="btn pri" onclick="saveInvoice(true)">🖨️ حفظ وطباعة <small>F9</small></button><button class="btn blue" onclick="saveInvoice(false)">💾 حفظ <small>F10</small></button>
@@ -1733,7 +1750,7 @@ function drawPCDsk(){const n=pc.lines.length;
   $('#dkBar').innerHTML=`<span id="dkNo" class="dk-no pur">${pc.editId?'تعديل ':''}مشتريات <b>${curNo()}</b></span><div class="dk-seg"><button class="on">+ فاتورة جديدة</button><button onclick="location.hash='purch/list'">📋 الفواتير (${S.purchases.length})</button></div>
    ${whSel(pc.wh,"pc.wh=this.value;S.set.purWh=this.value;saveSet();drawPC()",'🏬 يدخل مخزن')}
    <label class="dk-fld">رقم فاتورة المورد <input class="inp" value="${esc(pc.supInv)}" oninput="pc.supInv=this.value"></label>
-   <label class="dk-fld">التاريخ <input type="date" class="inp" value="${pc.date}" oninput="pc.date=this.value"></label>
+   ${dtFld(pc.date,'pcDate(this.value)',1)}
    <button type="button" id="pcMode" class="pay-mode" onclick="pcMode()"></button><span class="dk-sp"></span>
    <button class="btn green" onclick="savePurch()">💾 حفظ وإضافة للمخزن</button><button class="btn navy" onclick="pcLabels()">🏷️ طباعة الباركود</button>
    <button class="btn ghost" onclick="invSearch('purch')">✏️ تعديل فاتورة</button><button class="btn ghost" onclick="itemForm(null,it=>pcAddQ(it,1,null))">+ صنف جديد</button><button class="btn ghost" style="color:var(--red)" onclick="releaseNo(pc,'pur');pc=newPC();drawPC()">🗑️ مسح</button><button class="dk-who" onclick="pickCustomer(id=>{pc.sid=id;drawPC()},'s')">🏭 <b>${s?esc(s.name):'اختار المورد'}</b>${s?` <small>له ${fm(bal('s',s.id))}</small>`:''}</button>`;
@@ -1800,12 +1817,15 @@ let HTAP={id:null,at:0};
 function histTap(el,t){const id=el.dataset.id,now=Date.now();document.querySelectorAll('.hist-r.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
   if(HTAP.id===id&&now-HTAP.at<450){HTAP={id:null,at:0};return t==='c'?invView(id):purchView(id);}HTAP={id,at:now};}
 
+function dtFld(v,on,dk){const t=today(),d=v||t,old=d!==t;return`${dk?'<label class="dk-fld">التاريخ ':''}<input type="date" class="inp dt-in${old?' dt-old':''}" value="${d}" max="${t}" onchange="${on}" title="${old?'تاريخ غير النهارده — الفاتورة الجاية هترجع لتاريخ النهارده':'تاريخ النهارده — دوس لو عايز تغيره'}">${dk?'</label>':''}`;}
+function cartDate(v){cart.date=(!v||v===today())?null:v;try{draftSave();}catch(e){}renderSum();if(typeof refreshSum==='function')try{refreshSum();}catch(e){}}
 function setCartWh(v){cart.wh=v;S.set.posWh=v;saveSet();renderSum();renderCart();}
 function renderSum(){
   if($('#dkBar')&&CUR!=='purch')return renderSumDsk();
   const box=$('#sumBox');if(!box)return;const c=cust(cart.cid),sale=cart.kind==='sale';
   box.innerHTML=`<button class="cust-btn" onclick="pickCustomer()"><span>👤 ${c?esc(c.name):'عميل نقدي'}</span><small>${c?'رصيده: '+fm(bal('c',c.id)):'اختيار عميل'}</small></button>${whSel(cart.wh,"setCartWh(this.value)",sale?'🏬 بيع من':'🏬 يرجع لـ')}
   <div class="tabs" style="margin:10px 0 4px"><button class="${cart.ptype==='retail'?'on':''}" onclick="setPtype('retail')">قطاعي</button><button class="${cart.ptype==='whole'?'on':''}" onclick="setPtype('whole')">جملة</button></div>
+  <div class="sumrow"><span>📅 التاريخ</span>${dtFld(cart.date,'cartDate(this.value)')}</div>
   <div class="sumrow"><span>الإجمالي (<span id="sCnt"></span> صنف)</span><b class="num" id="sTot"></b></div>
   <div class="sumrow"><span>خصم</span><input inputmode="decimal" id="sDisc" value="${cart.disc||''}" placeholder="0" oninput="cart.disc=N(this.value);refreshSum()"></div>
   <div class="net-box"><span>الصافي</span><span id="sNet"></span></div>
@@ -1850,7 +1870,7 @@ async function saveInvoice(print){if(!cart.editId&&cart.lines.length){SHOWN_NO=n
   if(old){const os=old.kind==='sale'?1:-1;for(const l of old.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)+os*N(l.qty));await save('items',it);}}
     for(const e of S.ledger.filter(e=>e.ref===old.id))await removeRec('ledger',e.id);}
   const no=old?old.no:takeNo(cart.kind,SHOWN_NO);
-  const inv={id:old?old.id:uid(),no,kind:cart.kind,wh:cart.wh||'main',date:old?old.date:today(),time:old?old.time:nowT(),created:old?old.created:new Date().toISOString(),edited:old?today()+' '+nowT():undefined,cid:c?.id||null,cname:c?.name||'',cphone:c?.phone||'',ptype:cart.ptype,
+  const inv={id:old?old.id:uid(),no,kind:cart.kind,wh:cart.wh||'main',date:cart.date||(old?old.date:today()),time:old?old.time:nowT(),created:old?old.created:new Date().toISOString(),edited:old?today()+' '+nowT():undefined,cid:c?.id||null,cname:c?.name||'',cphone:c?.phone||'',ptype:cart.ptype,
     lines:cart.lines.map(l=>({iid:l.iid,code:l.code,name:l.name,qty:N(l.qty),price:N(l.price),buy:N(item(l.iid)?.buy??l.buy)})),total:t.total,disc:t.disc,net:t.net,paid,rem:r2(t.net-paid),refNo:cart.refNo||null,user:old?.user||curName(),dev:old?.dev||(syOn()?syDev():undefined)};
   const sign=sale?-1:1;
   for(const l of inv.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)+sign*l.qty);await save('items',it);}}
@@ -2005,7 +2025,7 @@ function invView(id){
 }
 function editInvoice(id){if(!canAct('edit'))return toast('🔒 مش مسموح لك تعدّل الفواتير');const i=S.invoices.find(x=>x.id===id);if(!i)return;
   if(cart.lines.length&&!cart.editId){S.held.push({id:uid(),at:today()+' '+nowT(),cart:JSON.parse(JSON.stringify(cart))});saveHeld();toast('الفاتورة اللي كانت مفتوحة اتعلّقت');}
-  cart=newCart(i.kind);Object.assign(cart,{cid:i.cid,ptype:i.ptype||'retail',disc:N(i.disc),paid:N(i.rem)?N(i.paid):null,refNo:i.refNo||null,editId:i.id,editNo:i.no,wh:i.wh||'main',lines:i.lines.map(l=>({iid:l.iid,code:l.code,name:l.name,qty:N(l.qty),price:N(l.price),buy:N(l.buy)}))});
+  cart=newCart(i.kind);Object.assign(cart,{date:i.date!==today()?i.date:null,cid:i.cid,ptype:i.ptype||'retail',disc:N(i.disc),paid:N(i.rem)?N(i.paid):null,refNo:i.refNo||null,editId:i.id,editNo:i.no,wh:i.wh||'main',lines:i.lines.map(l=>({iid:l.iid,code:l.code,name:l.name,qty:N(l.qty),price:N(l.price),buy:N(l.buy)}))});
   closeModal();if(CUR==='pos')pgPos();else location.hash='pos';}
 function returnFrom(id){const i=S.invoices.find(x=>x.id===id);cart=newCart('return');cart.cid=i.cid;cart.ptype=i.ptype;cart.refNo=i.no;cart.lines=i.lines.map(l=>({...l}));closeModal();location.hash='pos';if(CUR==='pos')pgPos();toast('عدّل الكميات المرتجعة واحذف الباقي');}
 function delInvoice(id){if(!canAct('del'))return toast('🔒 مش مسموح لك تحذف الفواتير');
@@ -2177,7 +2197,8 @@ function puSkip(){const lbl=$('#puLbl')?.checked,p=PU?.p;const rows=PU?.rows||[]
 
 // ================= المشتريات =================
 let pc=newPC();
-function newPC(){return{wh:(S.set&&S.set.purWh)||'main',lines:[],sid:null,supInv:'',paid:null,date:today()};}
+function pcDate(v){pc.date=(!v||v===today())?null:v;try{draftSave();}catch(e){}drawPC();}
+function newPC(){return{wh:(S.set&&S.set.purWh)||'main',lines:[],sid:null,supInv:'',paid:null,date:null};}
 const lnNet=l=>r2(N(l.buy)*(1-Math.min(100,Math.max(0,N(l.disc)))/100));
 function pcTot(){const total=r2(pc.lines.reduce((s,l)=>s+N(l.qty)*lnNet(l),0));const paid=pc.paid==null?total:r2(pc.paid);return{total,paid,rem:r2(total-paid)};}
 function pgPurch(tab){
@@ -2200,7 +2221,7 @@ function drawPC(){if($('#dkBar')){reserveNo(pc,'pur');return drawPCDsk();}
   <td data-label="الإجمالي" class="num"><b id="pt${i}">${f(N(l.qty)*lnNet(l))}</b></td></tr>`;}).join('')}</tbody></table></div>`;
   const s=supp(pc.sid);
   $('#pcSum').innerHTML=`<button class="cust-btn" onclick="pickCustomer(id=>{pc.sid=id;drawPC()},'s')"><span>🏭 ${s?esc(s.name):'اختيار المورد'}</span><small>${s?'المستحق له: '+fm(bal('s',s.id)):''}</small></button>${whSel(pc.wh,"pc.wh=this.value;S.set.purWh=this.value;saveSet();drawPC()",'🏬 يدخل مخزن')}
-  <div class="form" style="margin-top:10px;grid-template-columns:1fr 1fr"><div><label>رقم فاتورة المورد</label><input class="inp" value="${esc(pc.supInv)}" oninput="pc.supInv=this.value"></div><div><label>التاريخ</label><input type="date" class="inp" value="${pc.date}" oninput="pc.date=this.value"></div></div>
+  <div class="form" style="margin-top:10px;grid-template-columns:1fr 1fr"><div><label>رقم فاتورة المورد</label><input class="inp" value="${esc(pc.supInv)}" oninput="pc.supInv=this.value"></div><div><label>📅 التاريخ</label>${dtFld(pc.date,'pcDate(this.value)')}</div></div>
   <div class="sumrow" style="margin-top:8px"><span>الإجمالي</span><b class="num" id="pcT"></b></div><div class="sumrow"><span>طريقة الدفع</span><button type="button" id="pcMode" class="pay-mode" onclick="pcMode()"></button></div><div class="sumrow" id="pcPRow"><span>المدفوع للمورد</span><input inputmode="decimal" id="pcP" placeholder="0" oninput="pc.paid=N(this.value);pcRefresh()" onfocus="this.select()"></div>
   <div class="net-box"><span>المتبقي للمورد</span><span id="pcR"></span></div>
   <label style="display:block;margin:6px 0 10px"><input type="checkbox" class="chk" id="pcLbl" checked> اطبع باركود للأصناف دي بعد الحفظ</label>
@@ -2520,6 +2541,17 @@ function drawMove(){
 
 // ================= العملاء والموردين =================
 const PL={c:{t:'العملاء',one:'عميل',store:'customers',pos:'عليه',payT:'تحصيل',pay:'💰 تحصيل',ic:'👥'},s:{t:'الموردين',one:'مورد',store:'suppliers',pos:'له',payT:'سداد',pay:'💸 سداد',ic:'🏭'}};
+function waRemind(id){const c=cust(id);if(!c)return;if(!c.phone)return toast('⚠️ مفيش رقم موبايل متسجل للعميل ده — ضيفه الأول من بياناته');
+  const b=bal('c',id),L=S.ledger.filter(e=>e.party==='c'&&e.pid===id),K=e=>(e.date||'')+(e.created||'');
+  const pay=L.filter(e=>e.type==='pay').sort((a,b)=>K(b).localeCompare(K(a)))[0];
+  const inv=S.invoices.filter(i=>i.cid===id&&i.kind==='sale').sort((a,b)=>((b.date||'')+(b.created||'')).localeCompare((a.date||'')+(a.created||'')))[0];
+  const dm=d=>d?d.split('-').reverse().join('/'):'';
+  let t=`🔔🔔 *تذكير بالحساب* 🔔🔔\n*${S.set.shop||''}*\n\nالسيد/ *${c.name}* المحترم\nتحية طيبة وبعد،\n\n`;
+  t+=inv?`🧾 آخر فاتورة: رقم ${inv.no} بتاريخ ${dm(inv.date)}\n      بمبلغ ${fm(inv.net)}${N(inv.rem)>0?' (آجل '+fm(inv.rem)+')':''}\n`:'';
+  t+=pay?`💵 آخر تحصيل: ${fm(-N(pay.amt))} بتاريخ ${dm(pay.date)}\n`:'💵 آخر تحصيل: لسه مفيش تحصيل\n';
+  t+=`━━━━━━━━━━━━\n`+(b>0?`🔴🔔 *المتبقي عليكم: ${fm(b)}* 🔔🔴`:b<0?`🟢 *ليكم عندنا رصيد: ${fm(-b)}*`:`✅ *حسابكم خالص — مفيش فلوس متبقية*`)+`\n━━━━━━━━━━━━\n`;
+  t+=`📅 لحد النهارده ${dm(today())}\n\n`+(b>0?'⏰ برجاء التكرم بالسداد في أقرب وقت 🙏\n':'')+'شكراً لتعاملكم معنا 🌹'+(S.set.phone?`\n📞 ${S.set.phone}`:'');
+  window.open('https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(t),'_blank');}
 function pgParty(party){
   const P=PL[party],arr=S[P.store];
   const tot=arr.reduce((s,c)=>s+Math.max(0,bal(party,c.id)),0);
@@ -2529,7 +2561,7 @@ function pgParty(party){
     const l=arr.map(c=>({c,b:bal(party,c.id)})).filter(x=>(!q||norm(x.c.name+' '+(x.c.phone||'')).includes(q))&&(!fl||x.b>0)).sort((a,b)=>b.b-a.b);
     $('#ptList').innerHTML=`<table class="tbl resp"><thead><tr><th>الاسم</th><th>الموبايل</th><th>العنوان</th><th>الرصيد</th><th></th></tr></thead><tbody>${l.map(({c,b})=>`<tr data-id="${c.id}"><td data-label="الاسم"><b>${esc(c.name)}</b></td><td data-label="الموبايل" class="num">${esc(c.phone||'')}${c.phone2?'<br><small>'+esc(c.phone2)+'</small>':''}</td><td data-label="العنوان">${esc(c.addr||'')}</td>
     <td data-label="الرصيد" class="num ${b>0?'neg':b<0?'pos':''}"><b>${fm(Math.abs(b))}</b> <small>${b>0?P.pos:b<0?(party==='c'?'له':'علينا ليه رصيد دائن'):''}</small></td>
-    <td data-label="" onclick="event.stopPropagation()"><div class="row-acts"><button class="btn sm ghost" onclick="statement('${party}','${c.id}')">📄 كشف حساب</button><button class="btn sm ${party==='c'?'green':'blue'}" onclick="payForm('${party}','${c.id}')">${P.pay}</button></div></td></tr>`).join('')||`<tr><td colspan="5" class="empty">مفيش ${P.t}</td></tr>`}</tbody></table>`;
+    <td data-label="" onclick="event.stopPropagation()"><div class="row-acts"><button class="btn sm ghost" onclick="statement('${party}','${c.id}')">📄 كشف حساب</button><button class="btn sm ${party==='c'?'green':'blue'}" onclick="payForm('${party}','${c.id}')">${P.pay}</button>${party==='c'?`<button class="btn sm wa-btn" onclick="waRemind('${c.id}')" title="تنبيه بالحساب على الواتساب">🔔 تنبيه</button>`:''}</div></td></tr>`).join('')||`<tr><td colspan="5" class="empty">مفيش ${P.t}</td></tr>`}</tbody></table>`;
     $('#ptList tbody').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)partyForm(party,tr.dataset.id);};};
   $('#ptQ').oninput=draw;$('#ptF').oninput=draw;draw();
 }
@@ -2549,7 +2581,7 @@ function pyRest(b,pos){const a=N(val('pyA')),r=r2(b-a),e=$('#pyRest');if(!e)retu
 function payForm(party,id){
   const P=PL[party],c=S[P.store].find(x=>x.id===id),b=bal(party,id);
   modal(`${P.payT} — ${esc(c.name)}`,`<div class="kv"><span>الرصيد الحالي</span><b class="${b>0?'neg':''}">${fm(b)} ${b>0?P.pos:''}</b></div>
-  <div class="form" style="margin-top:12px"><div><label>المبلغ *</label><input class="inp big" id="pyA" inputmode="decimal" autofocus oninput="pyRest(${b},'${P.pos}')"><div id="pyRest" class="py-rest">الباقي: <b>${fm(b)}</b></div></div><div><label>التاريخ</label><input type="date" class="inp" id="pyD" value="${today()}"></div><div class="w2"><label>ملاحظة</label><input class="inp" id="pyN" placeholder="نقدي / تحويل / شيك ..."></div></div>`,
+  <div class="form" style="margin-top:12px"><div><label>المبلغ *</label><input class="inp big" id="pyA" inputmode="decimal" autofocus oninput="pyRest(${b},'${P.pos}')"><div id="pyRest" class="py-rest">الباقي: <b>${fm(b)}</b></div></div><div><label>التاريخ</label><input type="date" class="inp dt-in" id="pyD" value="${today()}" max="${today()}" onchange="this.classList.toggle('dt-old',this.value!==today())"></div><div class="w2"><label>ملاحظة</label><input class="inp" id="pyN" placeholder="نقدي / تحويل / شيك ..."></div></div>`,
   `<button class="btn pri" id="pyS">💾 حفظ ${P.payT}</button><button class="btn ghost" onclick="closeModal()">إلغاء</button>`);
   $('#pyS').onclick=async()=>{const a=N(val('pyA'));if(a<=0)return toast('اكتب المبلغ');
     await save('ledger',{id:uid(),party,pid:id,date:val('pyD')||today(),created:new Date().toISOString(),type:'pay',amt:-a,cash:party==='c'?a:-a,note:val('pyN')||P.payT});
