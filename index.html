@@ -496,7 +496,7 @@ body.dsk .page-h{display:none}
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 9.0</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 9.1</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -897,15 +897,23 @@ function findByCode(c){const v=codeVariants(c);for(const x of v){const it=findBy
 const normQ=s=>norm(String(s??'').normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').replace(/ک/g,'ك').replace(/[یى]/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 function searchItems(q,limit=15){
   q=normQ(q);if(!q)return[];const w=q.split(/\s+/).filter(Boolean);
-  const sp=s=>' '+s.replace(/([a-z0-9])(?=[\u0600-\u06FF])|([\u0600-\u06FF])(?=[a-z0-9])/g,'$1$2 ');
+  const sp=s=>' '+s.replace(/([a-z0-9])(?=[؀-ۿ])|([؀-ۿ])(?=[a-z0-9])/g,'$1$2 ').replace(/[-_/.,()]+/g,' ');
   const sc=[];
-  for(const i of S.items){const code=normQ(i.code);
-    if(String(i.barcode||'')===q||code===q||(i.altBars||[]).includes(q)){sc.push([0,i]);continue;}
-    const nm=normQ(i.name),h=nm+' '+code+' '+normQ((i.barcode||'')+' '+(i.group||'')+' '+(i.loc||'')+' '+(i.partNo||'')+' '+(i.altBars||[]).join(' '));
+  for(const i of S.items){const code=normQ(i.code),bar=normQ(i.barcode||''),alts=(i.altBars||[]).map(normQ);
+    const nm=normQ(i.name),h=nm+' '+code+' '+bar+' '+normQ((i.group||'')+' '+(i.loc||'')+' '+(i.partNo||''))+' '+alts.join(' ');
     if(!w.every(x=>h.includes(x)))continue;
-    const ws=sp(nm);sc.push([nm.startsWith(q)?1:ws.includes(' '+w[0])?2:3,i]);}
-  return sc.sort((a,b)=>a[0]-b[0]||String(a[1].name).length-String(b[1].name).length).slice(0,limit).map(x=>x[1]);
+    const ws=sp(nm),codes=[code,bar,...alts].filter(Boolean);let r;
+    if(codes.includes(q))r=0;                                   // الكود أو الباركود بالظبط
+    else if(nm===q)r=1;                                         // الاسم بالظبط
+    else if(nm.startsWith(q))r=2;                               // الاسم بيبدأ بالكلام كله
+    else if(codes.some(c=>c.startsWith(q)))r=3;                 // كود بيبدأ بالرقم
+    else if(w.every(x=>ws.includes(' '+x)))r=4;                 // كل كلمة في أول كلمة من الاسم
+    else if(ws.includes(' '+w[0]))r=5;
+    else r=6;                                                   // موجود في أي حتة
+    sc.push([r,(r===3?Math.min(...codes.filter(c=>c.startsWith(q)).map(c=>c.length)):nm.length),i]);}
+  return sc.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||String(a[2].name).localeCompare(String(b[2].name),'ar')).slice(0,limit).map(x=>x[2]);
 }
+
 function cashBalance(from,to){ // حركة الخزينة
   const inR=d=>(!from||d>=from)&&(!to||d<=to);let s=0;
   S.invoices.forEach(i=>{if(inR(i.date))s+=i.kind==='sale'?N(i.paid):-N(i.paid)});
