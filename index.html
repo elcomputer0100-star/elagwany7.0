@@ -496,7 +496,7 @@ body.dsk .page-h{display:none}
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.9</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 9.0</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -627,7 +627,15 @@ const barToks=v=>String(v??'').split(/[,،;؛|\n\r\t]+/).flatMap(x=>{x=x.trim();
 function splitBars(it){const bt=barToks(it.barcode),at=(it.altBars||[]).flatMap(barToks);
   const main=bt.length?bt.reduce((a,b)=>b.length>a.length?b:a):'';const rest=[...new Set([...bt,...at])].filter(x=>x!==main);
   const ch=String(it.barcode||'')!==main||JSON.stringify(it.altBars||[])!==JSON.stringify(rest);if(ch){it.barcode=main;it.altBars=rest;}return ch;}
-async function migBars(){const ch=S.items.filter(splitBars);
+async function migBars(){const codes=new Map(S.items.map(i=>[norm(i.code),i]));const ch=[];let setCh=0;
+  for(const it of S.items){let c=false;const ct=barToks(it.code);
+    if(ct.length>1){const big=ct.reduce((a,b)=>b.length>a.length?b:a);let nc=[...ct].sort((a,b)=>a.length-b.length).find(x=>{const o=codes.get(norm(x));return !o||o===it;});
+      if(!nc){nc=String(S.set.nextCode||1);S.set.nextCode=N(nc)+1;setCh=1;}
+      if(codes.get(norm(it.code))===it)codes.delete(norm(it.code));it.code=nc;codes.set(norm(nc),it);
+      const cur=barToks(it.barcode);if(!cur.length)it.barcode=big;
+      it.altBars=[...new Set([...(it.altBars||[]),...ct.filter(x=>x!==nc&&x!==it.barcode)])];c=true;}
+    if(splitBars(it))c=true;if(c)ch.push(it);}
+  if(setCh)try{saveSet();}catch{}
   if(ch.length){for(let i=0;i<ch.length;i+=500)await DB.putMany('items',ch.slice(i,i+500));try{syMany('items',ch);}catch{}}return ch.length;}
 async function migPartNo(){const ch=[];for(const it of S.items){const isBT=b=>/^\d{1,14}$/.test(String(b||'').trim());const ab=it.altBars||[];if(!ab.length||ab.every(isBT))continue;const pn=ab.filter(b=>!isBT(b)).map(b=>String(b).trim().replace(/\s+/g,' ')).filter(Boolean);it.altBars=ab.filter(isBT);if(pn.length){const cur=String(it.partNo||'').trim();const add=pn.filter(x=>!cur.split(' / ').includes(x));it.partNo=[cur,...add].filter(Boolean).join(' / ');}ch.push(it);}
   if(ch.length){for(let i=0;i<ch.length;i+=500)await DB.putMany('items',ch.slice(i,i+500));try{syMany('items',ch);}catch{}}return ch.length;}
