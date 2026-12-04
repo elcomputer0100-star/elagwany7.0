@@ -524,7 +524,7 @@ input.cellinp[readonly]{background:#f1f3f6;color:#6b7a90}
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 9.9</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 10.1</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -807,14 +807,14 @@ async function syApply(rows){if(!rows.length)return;const pendKeys=new Set((awai
     DV++;}finally{SY.applying=false;}}
 async function syPull(){let since=N(await syKV('since'))||0,got=0;for(let g=0;g<2000;g++){const rows=await syRpc('pull_docs',{since,lim:1000})||[];if(!rows.length)break;
     await syApply(rows);got+=rows.length;since=Math.max(since,...rows.map(r=>N(r.seq)));await syKV('since',since);}return got;}
-async function syRun(){if(SY.busy){SY.again=true;return;}if(SY.bulk||!syOn()||!navigator.onLine)return syBadge();SY.busy=true;syBadge();
+async function syRun(){if(SY.bulk||SY.busy||!syOn()||!navigator.onLine)return syBadge();SY.busy=true;syBadge();
   try{const up0=N(SY.pend);await syPush();const got=await syPull();try{ntfSync(Math.max(0,up0-N(SY.pend)),got);}catch{}SY.last=new Date().toISOString();SY.err='';await syKV('last',SY.last);
-    if(got&&BOOTED&&!document.querySelector('#modalHost .ov')&&!['pos','purch'].includes(CUR)&&(['invoices','home','close','cash','anal'].includes(CUR)||!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))){const ae=document.activeElement,id=ae&&ae.id,v=ae&&ae.value;go();if(id){const e2=document.getElementById(id);if(e2){e2.value=v;try{e2.focus();}catch(e){}}}}}
-  catch(e){SY.err=e.message||String(e);}finally{SY.busy=false;syBadge();if(!SY.err&&(SY.again||N(SY.pend)>0)){SY.again=false;clearTimeout(SY.pt);SY.pt=setTimeout(()=>syRun(),900);}}}
+    if(got&&BOOTED&&!document.querySelector('#modalHost .ov')&&!['pos','purch'].includes(CUR)&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))go();}
+  catch(e){SY.err=e.message||String(e);}finally{SY.busy=false;syBadge();}}
 function syBadge(){const b=$('#syncBadge');if(!b)return;if(!syOn()){b.style.display='none';return;}b.style.display='';
   b.className='net sy'+(SY.err?' off':'');b.textContent=!navigator.onLine?`☁️ ${SY.pend?SY.pend+' مستني':'أوفلاين'}`:SY.busy?'☁️ بيتزامن...':SY.err?'☁️ خطأ':SY.pend?`☁️ ${SY.pend} مستني`:'☁️ متزامن';b.title=SY.err||'';}
 async function syStart(){if(!syOn())return syBadge();SY.sharedJSON=JSON.stringify(syShared());await syCount();SY.last=await syKV('last')||'';syBadge();clearInterval(SY.timer);
-  SY.timer=setInterval(()=>{if(document.visibilityState==='visible')syRun();},10000);addEventListener('online',()=>syRun());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syRun();});setTimeout(syRun,1500);}
+  SY.timer=setInterval(()=>{if(document.visibilityState==='visible')syRun();},20000);addEventListener('online',()=>syRun());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syRun();});setTimeout(syRun,1500);}
 // أوامر من الإعدادات
 async function syConnect(){const url=val('syU'),key=val('syK'),em=val('syE'),pw=$('#syP').value;if(!url||!key||!em||!pw)return toast('اكتب الأربع خانات');
   toast('⏳ بتصل بالسيرفر...');try{await syLogin(url,key,em,pw);const rows=await syRpc('pull_docs',{since:0,lim:1});audit('other','المزامنة','ربط الجهاز بالسيرفر',url);
@@ -1884,7 +1884,7 @@ async function splitSave(mode){const sel=cart.lines.filter(l=>l._sel);if(!sel.le
   try{closeModal();}catch(e){}
   if(mode==='hold'){S.held.push({id:uid(),at:today()+' '+nowT(),cart:nc});await saveHeld();cart=Object.assign(base,{lines:keep,paid:null,disc:0});try{draftSave&&draftSave();}catch(e){}pgPos();return toast('⏸️ '+sel.length+' صنف اتنقلوا لفاتورة معلّقة');}
   const n0=S.invoices.length;cart=nc;await saveInvoice(false);
-  if(S.invoices.length>n0){const inv=S.invoices[S.invoices.length-1];cart=Object.assign(base,{lines:keep,paid:null,disc:0});try{draftSave&&draftSave();}catch(e){}pgPos();
+  if(S.invoices.length>n0){const inv=S.invoices[S.invoices.length-1];cart=Object.assign(base,{lines:keep,paid:null,disc:0});delete cart.resNo;try{draftSave&&draftSave();}catch(e){}pgPos();
     setTimeout(()=>{try{closeModal();}catch(e){}toast('✅ اتحفظت فاتورة جديدة رقم '+inv.no+' بـ '+sel.length+' صنف — والباقي في الفاتورة دي',5000);},60);}
   else{cart=base;renderCart();}}
 function renderCartDsk(box){const n=cart.lines.length;
