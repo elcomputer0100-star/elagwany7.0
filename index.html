@@ -507,6 +507,10 @@ body.dsk .page-h{display:none}
 .hb-wrap{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.hb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:14px;font-weight:700;cursor:pointer}.hb-rep{background:#e8f7ee;border:2px solid #1e9e57;color:#0f5132}.hb-low{background:#fdecec;border:2px solid #f5b5b5;color:#8a1c1c}
 input.cellinp[readonly]{background:#f1f3f6;color:#6b7a90}
 .dk-sel{width:26px;height:26px;margin-inline-start:4px;border:2px solid #1f6fd1;border-radius:7px;background:#fff;color:#fff;font-weight:900;cursor:pointer;vertical-align:middle;line-height:1;padding:0}.dk-sel.on{background:#1f6fd1}.dk-row.sel{background:#e8f1ff!important}.sel-bar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#1f56b3;color:#fff;padding:9px 12px;border-radius:12px;margin:6px;z-index:3;box-shadow:0 6px 18px rgba(31,86,179,.35)}.sel-bar span{flex:1;font-weight:700}.sel-bar .btn.ghost{background:#fff;color:#1f56b3}.btn.blue{background:#fff;color:#1f56b3;font-weight:900}
+.lossbox{position:relative;display:flex;align-items:center;gap:4px}.lossbox input{flex:1;min-width:0}
+.lossw{display:inline-flex;flex:none;cursor:pointer;animation:lossP .9s ease-in-out infinite alternate}@keyframes lossP{from{transform:scale(1)}to{transform:scale(1.18)}}
+input.cellinp.loss{border-color:#dc2626!important;background:#fef2f2!important;color:#b91c1c!important;font-weight:800}
+.losslist{margin:0;padding:0 22px 0 0;line-height:1.9}.losslist li{border-bottom:1px dashed #fecaca;padding:6px 0}
 </style>
 </head>
 <body>
@@ -524,7 +528,7 @@ input.cellinp[readonly]{background:#f1f3f6;color:#6b7a90}
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 10.1</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 10.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -1881,6 +1885,7 @@ function splitAsk(){const S2=cart.lines.filter(l=>l._sel);if(!S2.length)return;i
 async function splitSave(mode){const sel=cart.lines.filter(l=>l._sel);if(!sel.length)return closeModal();
   const base=JSON.parse(JSON.stringify(cart)),keep=base.lines.filter(l=>!l._sel).map(l=>{delete l._sel;return l;});
   const nc=newCart(base.kind);Object.assign(nc,{cid:base.cid,ptype:base.ptype,wh:base.wh,date:base.date,lines:sel.map(l=>{const x={...l};delete x._sel;return x;}),paid:mode==='credit'?0:null});
+  if(mode!=='hold'&&!LOSS_OK){const tmp=cart;cart=nc;const q=lossAsk("splitSave('"+mode+"')");cart=tmp;if(q)return;}
   try{closeModal();}catch(e){}
   if(mode==='hold'){S.held.push({id:uid(),at:today()+' '+nowT(),cart:nc});await saveHeld();cart=Object.assign(base,{lines:keep,paid:null,disc:0});try{draftSave&&draftSave();}catch(e){}pgPos();return toast('⏸️ '+sel.length+' صنف اتنقلوا لفاتورة معلّقة');}
   const n0=S.invoices.length;cart=nc;await saveInvoice(false);
@@ -1890,7 +1895,7 @@ async function splitSave(mode){const sel=cart.lines.filter(l=>l._sel);if(!sel.le
 function renderCartDsk(box){const n=cart.lines.length;
   box.innerHTML=!n?`<div class="empty">🛒 الفاتورة فاضية — اكتب الكود في السطر اللي فوق أو امسح الباركود</div>`:cart.lines.map((l,i)=>{const it=item(l.iid);return`<div class="dk-row${l.iid===CART_LAST?' last':''}${l._sel?' sel':''}"><span class="muted">${n-i}</span><span class="dk-code"><bdi>${esc(l.code||'')}</bdi>${l.code?'<button type="button" class="dk-cp" title="نسخ الكود" onclick="copyText(this.previousElementSibling.textContent)">📋</button>':''}<button type="button" class="dk-sel${l._sel?' on':''}" title="اختار الصنف عشان تنقله لفاتورة تانية" onclick="selTgl(${i})">${l._sel?'✔':''}</button></span><span class="dk-name"><b>${esc(l.name)}</b>${it?.partNo?` <span class="pn-chip" onclick="copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><span class="muted">${it?f(it.qty):'-'}</span>
   <span class="qty"><button onclick="stepLine(${i},-1)">−</button><input inputmode="decimal" value="${l.qty}" oninput="updLine(${i},'qty',this.value)" onfocus="this.select()"><button onclick="stepLine(${i},1)">+</button></span>
-  <input class="cellinp" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()"><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b><button class="btn xs red" onclick="delLine(${i})">✕</button></div>`;}).join('')+selBar();}
+  <span class="lossbox"><input class="cellinp${lossOf(l)?' loss':''}" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()">${lossW(l,i)}</span><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b><button class="btn xs red" onclick="delLine(${i})">✕</button></div>`;}).join('')+selBar();}
 function renderSumDsk(){const c=cust(cart.cid),sale=cart.kind==='sale';
   $('#dkBar').innerHTML=`<span id="dkNo" class="dk-no ${sale?'':'ret'}">${cart.editId?'تعديل ':''}${sale?'فاتورة':'مرتجع'} <b>${curNo()}</b></span><div class="dk-seg"><button class="${sale?'on':''}" onclick="setKind('sale')">🛒 بيع</button><button class="${!sale?'on':''}" onclick="setKind('return')">↩️ مرتجع</button><button onclick="showHeld()">⏸️ معلّقة (${S.held.length})</button></div>
    ${whSel(cart.wh,"setCartWh(this.value)",sale?'🏬 بيع من':'🏬 يرجع لـ')}
@@ -1961,13 +1966,27 @@ function renderCart(){
   `<div class="tbl-wrap"><table class="tbl resp compact"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر البيع</th><th>الإجمالي</th></tr></thead><tbody>
   ${cart.lines.map((l,i)=>{const it=item(l.iid);return`<tr><td data-label="الصنف"><div class="cart-item-head"><span><b>${esc(l.name)}</b><br><small>${esc(l.code)} · رصيد ${it?f(it.qty):'-'}</small>${it?.partNo?`<br><span class="pn-chip" title="نسخ البارت نمبر" onclick="event.stopPropagation();copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><button class="btn xs red" onclick="delLine(${i})">✕</button></div></td>
   <td data-label="الكمية"><div class="qty"><button onclick="stepLine(${i},-1)">−</button><input inputmode="decimal" value="${l.qty}" oninput="updLine(${i},'qty',this.value)" onfocus="this.select()"><button onclick="stepLine(${i},1)">+</button></div></td>
-  <td data-label="سعر البيع"><input class="cellinp" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()"></td>
+  <td data-label="سعر البيع"><div class="lossbox"><input class="cellinp${lossOf(l)?' loss':''}" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()">${lossW(l,i)}</div></td>
   <td data-label="الإجمالي" class="num"><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b></td></tr>`;}).join('')}</tbody></table></div>`;
   renderSum();
 }
+// ===== تحذير سعر البيع أقل من سعر الشراء =====
+let LOSS_OK=false;
+const LOSS_SVG='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2.5 1.5 21h21z" fill="#dc2626" stroke="#dc2626" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 9v5.2M12 17.6v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+function lossBuy(l){const it=item(l.iid);return N(it&&it.buy!=null?it.buy:l.buy);}
+function lossOf(l){if(!cart||cart.kind!=='sale')return false;const b=lossBuy(l);return b>0&&N(l.price)<b-0.0001;}
+function lossTip(l){return 'سعر البيع أقل من سعر الشراء'+((!CU()||canAct('cost'))?' ('+f(lossBuy(l))+')':'');}
+function lossW(l,i){return `<span class="lossw" id="lw${i}" title="${lossTip(l)}" onclick="toast('⚠️ '+this.title,3500)" style="${lossOf(l)?'':'display:none'}">${LOSS_SVG}</span>`;}
+function lossUpd(i){const w=$('#lw'+i),l=cart.lines[i];if(!w||!l)return;const b=lossOf(l);w.style.display=b?'':'none';w.title=lossTip(l);const inp=w.parentNode.querySelector('input');if(inp)inp.classList.toggle('loss',b);}
+function lossAsk(again){if(LOSS_OK||cart.kind!=='sale')return false;const L=cart.lines.filter(l=>N(l.qty)>0&&lossOf(l));if(!L.length)return false;const sc=!CU()||canAct('cost');
+  modal('⚠️ أسعار أقل من سعر الشراء',`<div class="note" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;margin-bottom:10px">في <b>${L.length}</b> ${L.length>1?'أصناف سعر بيعهم':'صنف سعر بيعه'} أقل من سعر الشراء:</div>
+  <ol class="losslist">${L.map(l=>`<li><b>${esc(l.name)}</b> <small class="muted">— كود ${esc(l.code||'-')}</small><br>سعر البيع <b style="color:#dc2626">${f(l.price)}</b>${sc?' &nbsp;·&nbsp; سعر الشراء <b>'+f(lossBuy(l))+'</b>':''}</li>`).join('')}</ol>
+  <div class="muted" style="margin:10px 0 4px">لو عايز تبيع بالأسعار دي، دوس «تأكيد وحفظ».</div>`,
+  `<button class="btn red" onclick="closeModal();LOSS_OK=true;${again}">✅ تأكيد وحفظ</button><button class="btn ghost" onclick="closeModal()">↩️ رجوع أعدّل السعر</button>`);
+  return true;}
 function stepLine(i,d){const l=cart.lines[i];l.qty=Math.max(0,N(l.qty)+d);if(!l.qty)cart.lines.splice(i,1);renderCart();}
 function delLine(i){const l=cart.lines[i];if(!l)return;confirmBox('هل إنت متأكد إنك عايز تحذف الصنف <b>'+esc(l.name)+'</b> من الفاتورة؟',()=>{closeModal();cart.lines.splice(i,1);renderCart();},'نعم، احذف');}
-function updLine(i,k,v){if(k==='price'&&priceLocked())return toast('🔒 مش مسموح لك تغيّر السعر');cart.lines[i][k]=N(v);const e=$('#lt'+i);if(e)e.textContent=f(N(cart.lines[i].qty)*N(cart.lines[i].price));refreshSum();}
+function updLine(i,k,v){if(k==='price'&&priceLocked())return toast('🔒 مش مسموح لك تغيّر السعر');cart.lines[i][k]=N(v);const e=$('#lt'+i);if(e)e.textContent=f(N(cart.lines[i].qty)*N(cart.lines[i].price));lossUpd(i);refreshSum();}
 function setPtype(p){cart.ptype=p;cart.lines.forEach(l=>{const it=item(l.iid);if(it)l.price=priceOf(it,p);});renderCart();}
 // ================= آخر فواتير العميل / المورد (تحت شاشة البيع والمشتريات) =================
 const HIST={c:{per:'30'},s:{per:'30'}};
@@ -2029,7 +2048,7 @@ function pickCustomer(cb=id=>{cart.cid=id;renderSum();},party='c'){
   const draw=()=>{const q=norm(val('pkQ'));$('#pkL').innerHTML=arr.filter(c=>!q||norm(c.name+' '+(c.phone||'')).includes(q)).slice(0,60).map(c=>`<button data-id="${c.id}"><span><b>${esc(c.name)}</b><br><small>${esc(c.phone||'')}</small></span><b class="${bal(party,c.id)>0?'neg':''}">${fm(bal(party,c.id))}</b></button>`).join('')||'<div class="empty">مفيش نتائج</div>';};
   $('#pkQ').oninput=draw;draw();$('#pkL').onclick=e=>{const b=e.target.closest('button');if(b){closeModal();cb(b.dataset.id);}};$('#pkCash').onclick=()=>{closeModal();cb(null);};
 }
-async function saveInvoice(print){if(!cart.editId&&cart.lines.length){SHOWN_NO=nxtNo(cart.kind);await syFresh();}else SHOWN_NO=null;
+async function saveInvoice(print){if(lossAsk('saveInvoice('+(print?'true':'false')+')'))return;LOSS_OK=false;if(!cart.editId&&cart.lines.length){SHOWN_NO=nxtNo(cart.kind);await syFresh();}else SHOWN_NO=null;
   if(!cart.lines.length)return toast('الفاتورة فاضية');
   cart.lines=cart.lines.filter(l=>N(l.qty)>0);
   const t=totals(),sale=cart.kind==='sale',c=cust(cart.cid);
