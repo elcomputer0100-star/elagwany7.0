@@ -611,7 +611,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 12.4</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 12.6</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -3201,7 +3201,7 @@ function walPick(px,a,out){const id=$('#'+px+'W')?.value||'';if(!id)return{};con
 function walInvF(o,isP){if(!o.pw||!walOf(o.pw))return{};return{pw:o.pw,...(o.pwA!=null&&o.pwA!==''&&S.set.walSplit?{pwA:N(o.pwA)}:{}),...(isP&&N(o.pwF)?{pwF:N(o.pwF)}:{})};}
 // ---- الإعدادات ----
 // ===== علامة NEW على المميزات الجديدة (لحد ما حد يدوس عليها) =====
-const NEWF={wal:1,web:1,inst:1,walset:1,paytype:1};
+const NEWF={wal:1,web:1,inst:1,walset:1,paytype:1,pack:1};
 function newSeen(){try{return JSON.parse(localStorage.getItem('new_seen')||'{}');}catch(e){return{};}}
 function newB(k){return NEWF[k]&&!newSeen()[k]?`<span class="nw" data-nw="${k}">NEW</span>`:'';}
 function seenNew(k){const o=newSeen();if(o[k])return;o[k]=Date.now();try{localStorage.setItem('new_seen',JSON.stringify(o));}catch(e){}document.querySelectorAll('[data-nw="'+k+'"]').forEach(e=>e.remove());}
@@ -3896,7 +3896,7 @@ function webItems(){const b=$('#webB');if(!b)return;if(!WEB.me.store){b.innerHTM
   const n=WEB.items.size,ni=[...WEB.items.values()].filter(x=>x.img).length;
   b.innerHTML=`<div class="card"><div class="toolbar" style="margin:0"><input class="inp" id="wiQ" placeholder="🔍 ابحث في الأصناف بالاسم أو الكود أو الباركود" value="${esc(WIQ)}" style="flex:1;min-width:200px">
    <select class="inp" id="wiF" style="max-width:190px"><option value="all">كل الأصناف</option><option value="on" ${WIF==='on'?'selected':''}>على الموقع (${n})</option><option value="off" ${WIF==='off'?'selected':''}>مش على الموقع</option><option value="noimg" ${WIF==='noimg'?'selected':''}>على الموقع من غير صورة</option></select></div>
-   <div class="row-acts" style="margin-top:8px"><button class="btn green sm" onclick="webAddAll()">➕ ضيف كل الأصناف اللي عليها رصيد</button><label class="btn blue sm" style="cursor:pointer">📁 رفع صور جماعي<input type="file" accept="image/*" multiple hidden onchange="webBulkImg(this.files)"></label></div>
+   <div class="row-acts" style="margin-top:8px"><button class="btn green sm" onclick="webAddAll()">➕ ضيف كل الأصناف اللي عليها رصيد</button><label class="btn blue sm" style="cursor:pointer">📁 رفع صور جماعي<input type="file" accept="image/*" multiple hidden onchange="webBulkImg(this.files)"></label><label class="btn navy sm" style="cursor:pointer">📦 استيراد باقة جاهزة${newB('pack')}<input type="file" accept=".json,application/json" hidden onchange="seenNew('pack');pkOpen(this.files[0]);this.value=''"></label></div>
    <small class="muted" style="display:block;margin-top:6px">على الموقع: <b>${n}</b> صنف · بصور: <b>${ni}</b> — 💡 في الرفع الجماعي خلّي اسم كل صورة = باركود الصنف أو كوده (مثلاً <bdi>6221234567890.jpg</bdi>).</small></div>
   <div class="card" id="wiL" style="padding:0"></div>`;
   $('#wiQ').oninput=e=>{WIQ=e.target.value;webItemsList();};$('#wiF').onchange=e=>{WIF=e.target.value;webItemsList();};webItemsList();}
@@ -3944,6 +3944,43 @@ async function webBulkImg(files){files=[...(files||[])];if(!files.length)return;
   try{if(add.length)await webPut(add);}catch(e){return toast(WERR(e));}
   for(const f of files){const it=M.get(key(f.name.replace(/\.[^.]+$/,'')));if(!it)continue;i++;toast(`⏳ بيرفع ${i} من ${files.length-miss.length}...`,1500);try{await webImgFor(it.id,f);ok++;}catch(e){miss.push(f.name);}}
   modal('📁 رفع الصور',`<div class="kv"><span>✅ اترفع</span><b>${ok}</b></div><div class="kv"><span>⚠️ ملقيناش صنف ليهم</span><b>${miss.length}</b></div>${miss.length?`<div class="note" style="max-height:200px;overflow:auto;font-size:12px">${miss.map(esc).join('<br>')}</div><small class="muted">اسم الصورة لازم يكون باركود الصنف أو كوده أو اسمه بالظبط.</small>`:''}`,`<button class="btn pri" onclick="closeModal();webItems()">تمام</button>`);}
+// ===== 📦 استيراد باقة جاهزة (صور + أسعار + أسماء للموقع) =====
+let PK=null;
+function pkFind(e){const by=(f,v)=>v&&S.items.find(i=>norm(String(i[f]||''))===norm(String(v)));
+  return (e.iid&&item(e.iid))||by('barcode',e.barcode)||(e.barcode&&S.items.find(i=>(i.altBars||[]).includes(String(e.barcode))))||by('code',e.code)||by('name',e.pname)||null;}
+async function pkOpen(f){if(!f)return;let j;try{j=JSON.parse(await f.text());}catch(e){return toast('⚠️ الملف ده مش باقة صالحة');}
+  if(!j||j.type!=='mp-store-pack'||!Array.isArray(j.items))return toast('⚠️ الملف ده مش باقة صالحة');
+  PK=j;PK._m='web';PK.items.forEach(e=>{e._it=pkFind(e);e._on=!!(e._it||e.newItem);});pkView();}
+function pkView(){const L=PK.items,ok=L.filter(e=>e._it).length,nw=L.filter(e=>!e._it&&e.newItem).length,miss=L.length-ok-nw;
+  modal('📦 استيراد باقة'+(PK.title?' — '+esc(PK.title):''),`<div class="kv"><span>✅ أصناف موجودة</span><b>${ok}</b></div>${nw?`<div class="kv"><span>🆕 أصناف جديدة</span><b>${nw}</b></div>`:''}${miss?`<div class="kv"><span>⚠️ ملقيناش صنف</span><b>${miss}</b></div>`:''}
+  <div style="margin:10px 0 4px"><b>📍 الاستيراد على فين؟</b></div>
+  <div class="row-acts" id="pkMs">${[['web','🌐 الموقع بس'],['shop','🏪 أصناف المحل بس'],['both','🔁 الاتنين']].map(([k,t])=>`<label class="btn sm ${PK._m===k?'pri':'ghost'}" style="cursor:pointer"><input type="radio" name="pkM" value="${k}" hidden ${PK._m===k?'checked':''} onchange="pkMode('${k}')">${t}</label>`).join('')}</div>
+  <div style="margin:10px 0;line-height:2">
+   <span class="pk-w"><label><input type="checkbox" class="chk" id="pkI" checked> 🖼️ ارفع الصور</label><br>
+   <label><input type="checkbox" class="chk" id="pkP" checked> 🛒 ضيفهم للموقع بالأسعار والأسامي اللي في الباقة</label><br></span>
+   <span class="pk-s"><label><input type="checkbox" class="chk" id="pkR" ${PK.setRetail?'checked':''}> 🏷️ حدّث سعر القطاعي في البرنامج كمان</label><br>${L.some(e=>e.buy!=null)?`<label><input type="checkbox" class="chk" id="pkB" ${PK.setBuy?'checked':''}> 💰 حدّث سعر الشراء في البرنامج</label><br>`:''}${L.some(e=>e.partNo)?`<label><input type="checkbox" class="chk" id="pkT" checked> 🔢 سجّل البارت نمبر (رقم القطعة) على الأصناف</label><br>`:''}
+   ${nw?`<label><input type="checkbox" class="chk" id="pkN"> 🆕 ضيف الأصناف الجديدة للبرنامج (${nw})</label>`:''}</span></div>
+  <div style="max-height:46vh;overflow:auto"><table class="tbl"><tbody>${L.map((e,i)=>`<tr style="${e._it||e.newItem?'':'opacity:.55'}"><td><input type="checkbox" class="chk" ${e._on?'checked':''} ${e._it||e.newItem?'':'disabled'} onchange="PK.items[${i}]._on=this.checked"></td>
+   <td>${e.thumb||e.img?`<img src="${e.thumb||e.img}" class="web-th" alt="">`:''}</td><td><b>${esc(e.name||e.pname||'')}</b><br><small class="muted">${e._it?'↩ '+esc(e._it.name)+' · '+esc(e._it.code):e.newItem?'🆕 صنف جديد':'⚠️ مش موجود في الأصناف'}</small></td>
+   <td class="num">${e.partNo?`<small class="muted" dir="ltr">${esc(e.partNo)}</small><br>`:''}<b>${e.price!=null?f(e.price):'-'}</b>${e._it&&e.price!=null&&N(e._it.retail)!==N(e.price)?`<br><small class="muted">دلوقتي ${f(e._it.retail)}</small>`:''}</td></tr>`).join('')}</tbody></table></div>`,
+  `<button class="btn pri" onclick="pkRun()">📦 ابدأ الاستيراد</button><button class="btn ghost" onclick="closeModal()">إلغاء</button>`,true);pkMode(PK._m||'web');}
+function pkMode(m){PK._m=m;$$('#pkMs label').forEach(l=>{const on=l.querySelector('input').value===m;l.classList.toggle('pri',on);l.classList.toggle('ghost',!on);});
+  $$('.pk-w').forEach(x=>x.style.display=m==='shop'?'none':'');$$('.pk-s').forEach(x=>x.style.display=m==='web'?'none':'');}
+const pkBlob=d=>fetch(d).then(r=>r.blob());
+async function pkRun(){const m=PK._m||'both',W=m!=='shop',Sh=m!=='web',doI=W&&$('#pkI').checked,doP=W&&$('#pkP').checked,doR=Sh&&$('#pkR').checked,doN=Sh&&!!$('#pkN')&&$('#pkN').checked,doB=Sh&&!!$('#pkB')&&$('#pkB').checked,doT=Sh&&!!$('#pkT')&&$('#pkT').checked;
+  const L=PK.items.filter(e=>e._on&&(e._it||(doN&&e.newItem)));if(!L.length)return toast('مفيش أصناف متعلّمة');closeModal();
+  let done=0,bad=[],sn=false;const rows=[];
+  for(const e of L){try{let it=e._it;
+      if(!it){const n=e.newItem;it={id:uid(),created:new Date().toISOString(),qty:0,name:n.name||e.pname||e.name,code:'',barcode:n.barcode||e.barcode||'',group:n.group||e.cat||'',unit:n.unit||'قطعة',buy:N(n.buy),whole:N(n.whole||n.retail||e.price),retail:N(n.retail||e.price),avg:N(n.buy),active:true,altBars:[],partNo:e.partNo||''};
+        it.code=String(S.set.nextCode||1);while(S.items.some(i=>norm(i.code)===norm(it.code)))it.code=String(++S.set.nextCode);S.set.nextCode=+it.code+1;sn=true;await save('items',it);}
+      else{let ch=false;const rp=e.retail!=null?e.retail:e.price;if(doR&&rp!=null&&N(it.retail)!==N(rp)){it.retail=N(rp);ch=true;}if(doB&&e.buy!=null&&N(it.buy)!==N(e.buy)){it.buy=N(e.buy);ch=true;}if(doT&&e.partNo&&it.partNo!==e.partNo){it.partNo=e.partNo;ch=true;}if(ch)await save('items',it);}
+      if(doP||doI){const w=Object.assign(webRow(it),WEB.items.get(it.id)||{});if(doP){if(e.name)w.name=e.name;if(e.price!=null)w.price=N(e.price);if(e.old!=null)w.old=N(e.old);if(e.cat)w.cat=e.cat;if(e.unit)w.unit=e.unit;if(e.d)w.d=e.d;}
+        if(doI&&e.img){const sid=String(it.id).replace(/[^A-Za-z0-9_-]/g,'_'),ts=Date.now().toString(36),base='ag/i/'+sid+'-'+ts,big=await pkBlob(e.img),sm=e.thumb?await pkBlob(e.thumb):await webShrink(big,320,.72),ext=big.type==='image/webp'?'webp':'jpg';
+          const old=[w.img,w.t];w.img=await webUp(base+'.'+ext,big);w.t=await webUp(base+'_t.'+ext,sm);webFileDel(old);}
+        rows.push(w);if(rows.length>=40){await webPut(rows.splice(0));}}
+      done++;if(done%3===0)toast(`⏳ ${done} من ${L.length}...`,1500);}catch(er){bad.push((e.name||e.pname||'?')+' — '+er.message);}}
+  try{if(rows.length)await webPut(rows);}catch(er){bad.push('حفظ الموقع: '+er.message);}if(sn)await saveSet();
+  modal('📦 الاستيراد خلص',`<div class="kv"><span>✅ اتعمل</span><b>${done}</b></div>${bad.length?`<div class="kv"><span>⚠️ فيه مشاكل</span><b>${bad.length}</b></div><div class="note" style="font-size:12px;max-height:200px;overflow:auto">${bad.map(esc).join('<br>')}</div>`:''}`,`<button class="btn pri" onclick="closeModal();WEB.tab='items';pgWeb()">تمام</button>`);}
 // ---- الإعدادات ----
 function webSet(){const b=$('#webB');if(!b)return;const s=(WEB.me&&WEB.me.store)||{},fees=Array.isArray(s.fees)?s.fees:[];WEB.fees=fees.map(x=>({...x}));
   const sug=(S.set.shop||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'';
