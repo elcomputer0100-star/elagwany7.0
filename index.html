@@ -611,7 +611,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 12.6</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 12.8</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -3967,20 +3967,24 @@ function pkView(){const L=PK.items,ok=L.filter(e=>e._it).length,nw=L.filter(e=>!
 function pkMode(m){PK._m=m;$$('#pkMs label').forEach(l=>{const on=l.querySelector('input').value===m;l.classList.toggle('pri',on);l.classList.toggle('ghost',!on);});
   $$('.pk-w').forEach(x=>x.style.display=m==='shop'?'none':'');$$('.pk-s').forEach(x=>x.style.display=m==='web'?'none':'');}
 const pkBlob=d=>fetch(d).then(r=>r.blob());
-async function pkRun(){const m=PK._m||'both',W=m!=='shop',Sh=m!=='web',doI=W&&$('#pkI').checked,doP=W&&$('#pkP').checked,doR=Sh&&$('#pkR').checked,doN=Sh&&!!$('#pkN')&&$('#pkN').checked,doB=Sh&&!!$('#pkB')&&$('#pkB').checked,doT=Sh&&!!$('#pkT')&&$('#pkT').checked;
+async function pkTry(fn){let er;for(let k=0;k<4;k++){try{return await fn();}catch(x){er=x;await new Promise(r=>setTimeout(r,1500*(k+1)));}}throw er;}
+let PK_BUSY=false;
+async function pkRun(){if(PK_BUSY)return toast('⏳ الاستيراد شغال… استنى لحد ما يخلص');PK_BUSY=true;try{await pkRun0();}finally{PK_BUSY=false;}}
+async function pkRun0(){const m=PK._m||'both',W=m!=='shop',Sh=m!=='web',doI=W&&$('#pkI').checked,doP=W&&$('#pkP').checked,doR=Sh&&$('#pkR').checked,doN=Sh&&!!$('#pkN')&&$('#pkN').checked,doB=Sh&&!!$('#pkB')&&$('#pkB').checked,doT=Sh&&!!$('#pkT')&&$('#pkT').checked;
   const L=PK.items.filter(e=>e._on&&(e._it||(doN&&e.newItem)));if(!L.length)return toast('مفيش أصناف متعلّمة');closeModal();
-  let done=0,bad=[],sn=false;const rows=[];
+  let done=0,bad=[],sn=false;const rows=[];PK._bad=[];
   for(const e of L){try{let it=e._it;
       if(!it){const n=e.newItem;it={id:uid(),created:new Date().toISOString(),qty:0,name:n.name||e.pname||e.name,code:'',barcode:n.barcode||e.barcode||'',group:n.group||e.cat||'',unit:n.unit||'قطعة',buy:N(n.buy),whole:N(n.whole||n.retail||e.price),retail:N(n.retail||e.price),avg:N(n.buy),active:true,altBars:[],partNo:e.partNo||''};
         it.code=String(S.set.nextCode||1);while(S.items.some(i=>norm(i.code)===norm(it.code)))it.code=String(++S.set.nextCode);S.set.nextCode=+it.code+1;sn=true;await save('items',it);}
       else{let ch=false;const rp=e.retail!=null?e.retail:e.price;if(doR&&rp!=null&&N(it.retail)!==N(rp)){it.retail=N(rp);ch=true;}if(doB&&e.buy!=null&&N(it.buy)!==N(e.buy)){it.buy=N(e.buy);ch=true;}if(doT&&e.partNo&&it.partNo!==e.partNo){it.partNo=e.partNo;ch=true;}if(ch)await save('items',it);}
       if(doP||doI){const w=Object.assign(webRow(it),WEB.items.get(it.id)||{});if(doP){if(e.name)w.name=e.name;if(e.price!=null)w.price=N(e.price);if(e.old!=null)w.old=N(e.old);if(e.cat)w.cat=e.cat;if(e.unit)w.unit=e.unit;if(e.d)w.d=e.d;}
         if(doI&&e.img){const sid=String(it.id).replace(/[^A-Za-z0-9_-]/g,'_'),ts=Date.now().toString(36),base='ag/i/'+sid+'-'+ts,big=await pkBlob(e.img),sm=e.thumb?await pkBlob(e.thumb):await webShrink(big,320,.72),ext=big.type==='image/webp'?'webp':'jpg';
-          const old=[w.img,w.t];w.img=await webUp(base+'.'+ext,big);w.t=await webUp(base+'_t.'+ext,sm);webFileDel(old);}
+          const old=[w.img,w.t];w.img=await pkTry(()=>webUp(base+'.'+ext,big));w.t=await pkTry(()=>webUp(base+'_t.'+ext,sm));webFileDel(old);}
         rows.push(w);if(rows.length>=40){await webPut(rows.splice(0));}}
-      done++;if(done%3===0)toast(`⏳ ${done} من ${L.length}...`,1500);}catch(er){bad.push((e.name||e.pname||'?')+' — '+er.message);}}
+      done++;if(done%3===0)toast(`⏳ ${done} من ${L.length}...`,1500);}catch(er){PK._bad.push(e);bad.push((e.name||e.pname||(e._it&&e._it.name)||e.partNo||'?')+' — '+(/fetch/i.test(er.message)?'النت فصل وقت رفع الصورة':er.message));}}
   try{if(rows.length)await webPut(rows);}catch(er){bad.push('حفظ الموقع: '+er.message);}if(sn)await saveSet();
-  modal('📦 الاستيراد خلص',`<div class="kv"><span>✅ اتعمل</span><b>${done}</b></div>${bad.length?`<div class="kv"><span>⚠️ فيه مشاكل</span><b>${bad.length}</b></div><div class="note" style="font-size:12px;max-height:200px;overflow:auto">${bad.map(esc).join('<br>')}</div>`:''}`,`<button class="btn pri" onclick="closeModal();WEB.tab='items';pgWeb()">تمام</button>`);}
+  modal('📦 الاستيراد خلص',`<div class="kv"><span>✅ اتعمل</span><b>${done}</b></div>${bad.length?`<div class="kv"><span>⚠️ فيه مشاكل</span><b>${bad.length}</b></div><div class="note" style="font-size:12px;max-height:200px;overflow:auto">${bad.map(esc).join('<br>')}</div>`:''}`,`${PK._bad.length?`<button class="btn green" onclick="pkRetry()">🔁 جرّب اللي فشلوا تاني (${PK._bad.length})</button>`:''}<button class="btn pri" onclick="closeModal();WEB.tab='items';pgWeb()">تمام</button>`);}
+function pkRetry(){const B=new Set(PK._bad);PK.items.forEach(e=>e._on=B.has(e));closeModal();pkView();}
 // ---- الإعدادات ----
 function webSet(){const b=$('#webB');if(!b)return;const s=(WEB.me&&WEB.me.store)||{},fees=Array.isArray(s.fees)?s.fees:[];WEB.fees=fees.map(x=>({...x}));
   const sug=(S.set.shop||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'';
