@@ -477,7 +477,7 @@ body.dsk .page-h{display:none}
 .dk-bar .btn{padding:7px 10px;font-size:13.5px;white-space:nowrap}.dk-bar .btn small{opacity:.7;font-size:11px}.dk-bar .wh-sel{margin:0;padding:3px 8px}.dk-bar .wh-sel select{height:34px;padding:2px 6px}.dk-bar .pay-mode{min-width:86px;padding:7px 12px;font-size:14px}.dk-sp{flex:1}
 .dk-seg{display:flex;background:#eef2f8;border-radius:10px;padding:3px;gap:2px}.dk-seg button{border:0;background:transparent;border-radius:8px;padding:6px 11px;font-size:13.5px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}.dk-seg button.on{background:#0f2a4d;color:#fff}
 .dk-no{background:#f08c1a;color:#fff;border-radius:10px;padding:6px 12px;font-size:13px;white-space:nowrap}.dk-no b{font-size:17px;margin-inline-start:4px}.dk-no.ret{background:#c62828}.dk-no.pur{background:#1d7a45}
-.dk-who{border:2px solid #0f2a4d;background:#f3f6fb;border-radius:10px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}.dk-who:hover{background:#e6eefb}.dk-who small{font-size:12px;color:#5b6b82}.dk-who small.neg{color:#b42318}
+.dk-who{border:2px solid #0f2a4d;background:#f3f6fb;border-radius:10px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}.dk-who:hover{background:#e6eefb}.dk-who small{font-size:12px;color:#5b6b82}.dk-who small.neg{color:#b42318}.dk-who .phi{font-size:12px;margin-top:2px}
 .dk-fld{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}.dk-fld .inp{height:34px;margin:0;width:120px}
 .dk-srch .inp{height:40px;margin:0;font-size:15px}
 .dk-tbl{background:#fff;border:2px solid #0f2a4d;border-radius:14px;overflow:auto;display:flex;flex-direction:column;min-height:220px}.dk-tbl.pur{border-color:#1d7a45}.dk-tbl.ret{border-color:#c62828}
@@ -614,7 +614,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 4.6</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 4.7</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -2194,7 +2194,7 @@ function renderSumDsk(){const c=cust(cart.cid),sale=cart.kind==='sale';
    <div class="dk-seg"><button class="${cart.ptype==='retail'?'on':''}" onclick="setPtype('retail')">قطاعي</button><button class="${cart.ptype==='whole'?'on':''}" onclick="setPtype('whole')">جملة</button></div>
    ${sale?'<button type="button" id="sMode" class="pay-mode" onclick="sMode()"></button>':''}<span class="dk-sp"></span>
    <button class="btn pri" onclick="saveInvoice(true)">🖨️ حفظ وطباعة <small>F9</small></button><button class="btn blue" onclick="saveInvoice(false)">💾 حفظ <small>F10</small></button>
-   <button class="btn ghost" onclick="invSearch('sale')">✏️ تعديل فاتورة</button><button class="btn ghost" onclick="holdCart()">⏸️ تعليق</button><button class="btn ghost" style="color:var(--red)" onclick="clearCart()">🗑️ مسح</button><button class="dk-who" onclick="pickCustomer()">👤 <b>${c?esc(c.name):'عميل نقدي'}</b>${c?` <small class="${bal('c',c.id)>0?'neg':''}">${fm(bal('c',c.id))}</small>`:' <small>اختار عميل</small>'}</button>`;
+   <button class="btn ghost" onclick="invSearch('sale')">✏️ تعديل فاتورة</button><button class="btn ghost" onclick="holdCart()">⏸️ تعليق</button><button class="btn ghost" style="color:var(--red)" onclick="clearCart()">🗑️ مسح</button><button class="dk-who" onclick="pickCustomer()">👤 <b>${c?esc(c.name):'عميل نقدي'}</b>${c?` <small class="${bal('c',c.id)>0?'neg':''}">${fm(bal('c',c.id))}</small><br>${phTag(c)}`:' <small>اختار عميل</small>'}</button>`;
   $('#posBot').innerHTML=`<span>الإجمالي (<span id="sCnt"></span> صنف) <b id="sTot"></b></span>
    <label>خصم <input inputmode="decimal" id="sDisc" class="inp" value="${cart.dPct!=null?(cart.dPct||''):(cart.disc||'')}" placeholder="0" oninput="sDiscIn(this.value)"><button type="button" class="dtg" title="خصم بالجنيه أو بالنسبة %" onclick="sDiscT(this)">${cart.dPct!=null?'%':'ج'}</button></label>
    <label id="sPaidRow">${sale?'المدفوع':'المرتجع نقداً'} <input inputmode="decimal" id="sPaid" class="inp" placeholder="0" value="${cart.paid??''}" oninput="cart.paid=this.value===''?(cart.kind==='sale'?0:null):N(this.value);refreshSum()" onfocus="this.select()"></label>
@@ -2569,12 +2569,24 @@ async function invWaJpg(inv,isPurch=false,again){if(!inv)return;const ph=isPurch
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});return;}catch(e){if(e.name==='AbortError')return;
       if(!again){modal('📲 إرسال الفاتورة واتساب',`<p style="margin-top:0">الفاتورة اتحفظت ✅ — دوس الزرار عشان تختار واتساب وتبعت الصورة${ph?' لـ <b>'+esc(inv.cname||'')+'</b>':''}.</p>`,`<button class="btn wa-top" onclick="closeModal();invWaJpg(S.invoices.find(x=>x.id==='${inv.id}'),${isPurch},1)">📲 ابعت الصورة على واتساب</button><button class="btn ghost" onclick="closeModal()">إغلاق</button>`);return;}}}
   download(f,f.name);if(ph)waOpen(ph,invoiceText(inv,isPurch));toast('الصورة اتنزلت — ابعتها للعميل من الواتساب اللي اتفتح',4500);}
+let LP_FIRED=false;
+function lpBind(box,sel,fn){if(!box)return;let t=null,sx=0,sy=0;const clr=()=>{clearTimeout(t);t=null;};
+  box.addEventListener('pointerdown',e=>{const el=e.target.closest(sel);if(!el||e.button>0)return;sx=e.clientX;sy=e.clientY;clr();t=setTimeout(()=>{t=null;LP_FIRED=true;setTimeout(()=>LP_FIRED=false,700);try{navigator.vibrate&&navigator.vibrate(30);}catch(x){}fn(el);},550);});
+  box.addEventListener('pointermove',e=>{if(t&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))clr();});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>box.addEventListener(k,clr));box.addEventListener('contextmenu',e=>{if(e.target.closest(sel))e.preventDefault();});}
+// ===== دوستين على أي خانة بحث = يرجّع آخر بحث =====
+const isSrchIn=el=>el&&el.tagName==='INPUT'&&!['number','date','time','tel','checkbox','radio','file','password'].includes(el.type)&&!/^(sPaid|sDisc|pcP|pcAP|pPhone|pName|pAddr|pNote)$/.test(el.id)&&(el.type==='search'||/ابحث|بحث|🔍/.test(el.placeholder||'')||/(Q|Name)$/.test(el.id||''));
+const srKey=el=>'sr_'+(el.id||el.placeholder||'x');
+function srGet(el){try{return JSON.parse(sessionStorage.getItem(srKey(el))||'[]');}catch(e){return[];}}
+let SR_T=null;document.addEventListener('input',e=>{const el=e.target;if(!isSrchIn(el)||el._srSet)return;clearTimeout(SR_T);SR_T=setTimeout(()=>{const v=el.value.trim();if(v.length<1)return;let h=srGet(el).filter(x=>x!==v);h.unshift(v);try{sessionStorage.setItem(srKey(el),JSON.stringify(h.slice(0,5)));}catch(x){}},900);},true);
+document.addEventListener('dblclick',e=>{const el=e.target;if(!isSrchIn(el))return;const cur=el.value.trim(),h=srGet(el),v=h.find(x=>x!==cur)||(!cur?h[0]:null);if(!v)return;e.preventDefault();el._srSet=1;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el._srSet=0;el.focus();try{el.setSelectionRange(v.length,v.length);}catch(x){}toast('↩️ رجعت لآخر بحث: '+v,1800);},true);
 function pickCustomer(cb=id=>{cart.cid=id;renderSum();},party='c'){
   const arr=party==='c'?S.customers:S.suppliers,lbl=party==='c'?'عميل':'مورد';window._pcCb=cb;
   modal(`اختيار ${lbl}`,`<input class="inp" id="pkQ" placeholder="ابحث بالاسم أو الموبايل" autofocus><div class="list-pick" id="pkL" style="margin-top:8px;max-height:50vh;overflow:auto"></div>`,
   `<button class="btn pri" onclick="partyForm('${party}',null,p=>{closeModal();_pcCb(p.id)})">+ ${lbl} جديد</button><button class="btn ghost" id="pkCash">${lbl} نقدي</button><button class="btn" onclick="closeModal()">إلغاء</button>`);
   const draw=()=>{const q=norm(val('pkQ'));$('#pkL').innerHTML=arr.filter(c=>!q||norm(c.name+' '+(c.phone||'')).includes(q)).slice(0,60).map(c=>`<button data-id="${c.id}"><span><b>${esc(c.name)}</b><br>${phTag(c)}</span><b class="${bal(party,c.id)>0?'neg':''}">${fm(bal(party,c.id))}</b></button>`).join('')||'<div class="empty">مفيش نتائج</div>';};
-  $('#pkQ').oninput=draw;draw();$('#pkL').onclick=e=>{const b=e.target.closest('button');if(b){closeModal();cb(b.dataset.id);}};$('#pkCash').onclick=()=>{closeModal();cb(null);};
+  $('#pkQ').oninput=draw;draw();$('#pkL').onclick=e=>{if(LP_FIRED){LP_FIRED=false;return;}const b=e.target.closest('button');if(b){closeModal();cb(b.dataset.id);}};
+  lpBind($('#pkL'),'button[data-id]',b=>{const q=val('pkQ');closeModal();partyForm(party,b.dataset.id,()=>{pickCustomer(cb,party);const i=$('#pkQ');if(i&&q){i.value=q;i.dispatchEvent(new Event('input'));}});});$('#pkCash').onclick=()=>{closeModal();cb(null);};
 }
 async function saveInvoice(print,wa){const _rc='saveInvoice('+(print?'true':'false')+(wa?',true':'')+')';if(lossAsk(_rc))return;if(!cart.editId&&cart.lines.length){SHOWN_NO=nxtNo(cart.kind);await syFresh();}else SHOWN_NO=null;
   if(!cart.lines.length)return toast('الفاتورة فاضية');
@@ -2610,6 +2622,7 @@ function invDone(inv){if(inv&&inv.kind==='sale')chaChing();
   `<button class="btn pri" onclick="closeModal();$('#posQ')?.focus()">فاتورة جديدة</button>`);
 }
 document.addEventListener('keydown',e=>{
+  if(e.key==='F1'&&(CUR==='pos'||CUR==='purch')&&!$('#modalHost').innerHTML){e.preventDefault();const P=CUR==='pos'?'e':'p',el=$('#'+P+'Code')||$(CUR==='pos'?'#posQ':'#pcQ');if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.focus();try{el.select();}catch(x){}}return;}
   if(CUR!=='pos'||$('#modalHost').innerHTML)return;
   if(e.key==='F2'){e.preventDefault();$('#posQ')?.focus();}
   if(e.key==='F9'){e.preventDefault();saveInvoice(true);}
@@ -3312,7 +3325,7 @@ function pgParty(party){
     $('#ptList').innerHTML=`<table class="tbl resp"><thead><tr><th>الاسم</th><th>الموبايل</th><th>العنوان</th><th>الرصيد</th><th></th></tr></thead><tbody>${l.map(({c,b})=>`<tr data-id="${c.id}"><td data-label="الاسم"><b>${esc(c.name)}</b></td><td data-label="الموبايل" class="num">${esc(c.phone||'')}${c.phone2?'<br><small>'+esc(c.phone2)+'</small>':''}</td><td data-label="العنوان">${esc(c.addr||'')}</td>
     <td data-label="الرصيد" class="num ${b>0?'neg':b<0?'pos':''}"><b>${fm(Math.abs(b))}</b> <small>${b>0?P.pos:b<0?(party==='c'?'له':'علينا ليه رصيد دائن'):''}</small></td>
     <td data-label="" onclick="event.stopPropagation()"><div class="row-acts"><button class="btn sm ghost" onclick="statement('${party}','${c.id}')">📄 كشف حساب</button><button class="btn sm ${party==='c'?'green':'blue'}" onclick="payForm('${party}','${c.id}')">${P.pay}</button>${party==='c'?`<button class="btn sm wa-btn" onclick="waRemind('${c.id}')" title="تنبيه بالحساب على الواتساب">🔔 تنبيه</button>`:`<button class="btn sm ghost" onclick="rbForm('${c.id}')" title="خصم شريحة / خصم مكتسب من المورد على فترة">🎁 خصم شريحة</button>`}</div></td></tr>`).join('')||`<tr><td colspan="5" class="empty">مفيش ${P.t}</td></tr>`}</tbody></table>`;
-    $('#ptList tbody').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)partyForm(party,tr.dataset.id);};};
+    $('#ptList tbody').onclick=e=>{if(LP_FIRED){LP_FIRED=false;return;}const tr=e.target.closest('tr[data-id]');if(tr)partyForm(party,tr.dataset.id);};lpBind($('#ptList tbody'),'tr[data-id]',tr=>partyForm(party,tr.dataset.id));};
   $('#ptQ').oninput=draw;$('#ptF').oninput=draw;draw();
 }
 function partyForm(party,id,onSaved){
