@@ -601,7 +601,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 .web-if{text-align:center;margin-bottom:10px}.web-pic{width:180px;height:180px;margin:0 auto 8px;border-radius:14px;background:#eef2f7;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px;color:#94a3b8}.web-pic img{width:100%;height:100%;object-fit:cover}.web-pic small{font-size:12px}
 .web-link{background:#f1f5f9;border-radius:12px;padding:10px;margin-top:10px;word-break:break-all;font-size:13px}.web-link .row-acts{margin-top:8px}
 .lossbox{flex-wrap:wrap}.slinf{flex-basis:100%;display:flex;gap:6px;justify-content:center;font-size:12px;line-height:1.3;white-space:nowrap;margin-top:2px}.slinf span{background:#eef3fb;border-radius:6px;padding:0 5px;color:#56657a}.slinf b{color:#0f2a4d}.slinf .sl-b{background:#fff3e2}.slinf .sl-b b{color:#b45309}
-.lh-buyp{background:#fff8ee!important;border-color:#f3c98b!important;margin-top:-4px}.lh-buyp .pr{color:#b45309!important}
+.lh-pan{position:relative}.lh-sh{position:absolute;left:12px;bottom:8px;font-weight:800;font-size:13px;color:#b45309}
 </style>
 </head>
 <body>
@@ -625,7 +625,17 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
   <nav class="bottom" id="bottom"></nav>
 </div>
-<div id="printArea"></div><style id="pageStyle"></style>
+<div id="printArea"></div><style id="pageStyle">
+/* قائمة الخط */
+.fx-prev{margin-top:10px;padding:12px;border-radius:12px;background:#f3f6fb;border:1px dashed #c9d6ea;color:#0f2a4d}
+body.fx-s .dk-tbl:not(.pur) .dk-row:not(.dk-head):not(.dk-entry) :is(.dk-name b,.qty input,.lossbox>input,.pbt>b),
+body.fx-p .dk-tbl.pur .dk-row:not(.dk-head):not(.dk-entry) :is(.dk-name b,.cellinp,.pbt>b){font-family:var(--fxF);font-weight:var(--fxW);font-size:var(--fxS)}
+/* مسافات أوسع عشان الكود يبان كامل */
+.dk-tbl:not(.pur) .dk-row{grid-template-columns:34px 200px minmax(150px,1fr) 56px 124px 110px 56px 104px 34px!important}
+.dk-tbl.pur .dk-row{grid-template-columns:34px 190px minmax(140px,1fr) 50px 70px 96px 52px 52px 112px 34px!important}
+@media (max-width:1250px){.dk-tbl:not(.pur) .dk-row{grid-template-columns:28px 180px minmax(120px,1fr) 46px 108px 92px 48px 90px 30px!important}.dk-tbl.pur .dk-row{grid-template-columns:28px 170px minmax(110px,1fr) 42px 64px 84px 46px 46px 100px 30px!important}}
+.dk-code bdi{overflow:visible;text-overflow:clip;white-space:nowrap}
+</style>
 <div id="toast"></div>
 <div id="modalHost"></div>
 
@@ -2441,6 +2451,8 @@ async function avgRecalc(){if(CU()&&!can('set'))return toast('🔒 مش مسمو
   S.set.avgAt=today()+' '+nowT();await saveSet();audit('edit','الأصناف','إعادة حساب متوسط التكلفة ('+n+' صنف)');const b=$('#avgBox');if(b)b.innerHTML=avgCard();toast(`✅ اتحسب متوسط التكلفة — اتحدّث ${n} صنف من ${S.items.length}`,5000);}
 // ===== ▾ آخر سعر بيع للعميل نفسه =====
 function lhArw(l,i){if(l.x||!item(l.iid)||(cart.kind!=='sale'&&cart.kind!=='return'))return '';return `<button type="button" class="lha${l._lh?' on':''}" title="${cart.kind==='return'?'آخر سعر بعتله بيه (للمرتجع)':'آخر سعر بيع للعميل ده'}" onclick="event.stopPropagation();lhTgl(${i})">▾</button>`;}
+// لما تدوس على خانة الكود/الباركود: اقفل مربعات آخر سعر
+document.addEventListener('focusin',e=>{const t=e.target;if(!t||(t.id!=='eCode'&&t.id!=='eName'))return;if(!cart||!cart.lines||!cart.lines.some(l=>l._lh))return;cart.lines.forEach(l=>{delete l._lh;});const b=$('#cartBox');if(b&&$('#dkBar'))renderCartDsk(b);else renderCart();});
 function lhTgl(i){const l=cart.lines[i];if(!l)return;l._lh=!l._lh;renderCart();}
 function lhList(iid,cid){const out=[];for(const v of S.invoices){if(v.kind==='return'||(cid&&v.cid!==cid)||(v.id===cart.editId))continue;const vr=N(v.total)>0&&N(v.disc)>0?N(v.disc)/N(v.total):0;for(const ln of (v.lines||[]))if(ln.iid===iid&&N(ln.qty)>0)out.push({no:v.no,date:v.date,q:N(ln.qty),p:N(ln.price),lp:N(ln.lp??ln.price),dsc:N(ln.dsc),vd:vr?r2(vr*100):0,eff:r2(N(ln.price)*(1-vr)),c:v.cname||''});}
   return out.sort((a,b)=>(N(b.no)-N(a.no))||String(b.date).localeCompare(String(a.date)));}
@@ -2448,8 +2460,8 @@ function lhPanel(l,i,dk){if(!l._lh||l.x)return '';if(cart.kind==='return')return
   let h='';if(c){const L=lhList(l.iid,c.id).slice(0,5);h+=`<div class="lh-t">🧾 آخر سعر لـ ${esc(c.name)}</div>`+(L.length?L.map(r=>row(r)).join(''):'<div class="muted">العميل ده لسه ما اشتراش الصنف ده قبل كده</div>');}
   else h+=`<div class="muted" style="margin-bottom:4px">👤 اختار عميل عشان تشوف آخر سعر بعتهوله</div>`;
   const A=lhList(l.iid,null);if(A.length&&(!c||A[0].c!==c.name))h+=`<div class="lh-t" style="margin-top:6px">🏷️ آخر بيع لأي عميل</div>`+row(A[0],1);
-  const itb=item(l.iid),bh=itb&&can('purch')?`<div class="lh-pan${dk?' dk':''} lh-buyp"><div class="lh-r"><span class="pr">${f(N(itb.buy))}</span><small>🚚 سعر شراء الصنف</small></div></div>`:'';
-  return `<div class="lh-pan${dk?' dk':''}">${h}</div>${bh}`;}
+  const itb=item(l.iid),bh=itb&&can('purch')?`<span class="lh-sh" title="سعر الشراء">ش ${f(N(itb.buy))}</span>`:'';
+  return `<div class="lh-pan${dk?' dk':''}">${h}${bh}</div>`;}
 function lhRetPanel(l,i,dk){const c=cust(cart.cid);let h='';
   if(!c)h=`<div class="muted">👤 اختار العميل الأول عشان أجيبلك آخر سعر بعتله بيه</div>`;
   else{const L=lhList(l.iid,c.id).slice(0,5);h=`<div class="lh-t">↩️ آخر سعر بعته لـ ${esc(c.name)}</div>`;
@@ -3650,8 +3662,23 @@ function exportCSV(list,name){const h=['الكود','الباركود','الاس
 
 // ================= الإعدادات =================
 let SET_TAB='shop';
-const SET_TABS=[['shop','🏪','المحل والبيع','الاسم والترقيم والاستعلام',['بيانات المحل','رسالة تنبيه العملاء','التقرير اليومي','الفاتورة والترقيم','خيارات البيع','متوسط التكلفة','إدارة المحافظ','بعد حفظ فاتورة الشراء','شاشة الاستعلام','العرض']],['print','🖨️','الطباعة','الطابعات وتصميم الباركود',['طابعة الكاشير','شكل الفاتورة','طابعة الباركود','تصميم ملصق']],['data','💾','البيانات والنسخ','تحميل الداتا والنسخ',['مكان حفظ النسخة','المزامنة','تحميل الداتا','النسخ الاحتياطي','تذكير','Excel','تصحيح']],['sec','👥','المستخدمين والصلاحيات','المدير والكاشير والصلاحيات',['اسم المستخدم','المستخدمين']],['ref','✨','دليل الأرقام','البحث المؤكد',['البحث المؤكد']]];
+const SET_TABS=[['shop','🏪','المحل والبيع','الاسم والترقيم والاستعلام',['بيانات المحل','رسالة تنبيه العملاء','التقرير اليومي','الفاتورة والترقيم','خيارات البيع','متوسط التكلفة','إدارة المحافظ','بعد حفظ فاتورة الشراء','شاشة الاستعلام','العرض','قائمة الخط']],['print','🖨️','الطباعة','الطابعات وتصميم الباركود',['طابعة الكاشير','شكل الفاتورة','طابعة الباركود','تصميم ملصق']],['data','💾','البيانات والنسخ','تحميل الداتا والنسخ',['مكان حفظ النسخة','المزامنة','تحميل الداتا','النسخ الاحتياطي','تذكير','Excel','تصحيح']],['sec','👥','المستخدمين والصلاحيات','المدير والكاشير والصلاحيات',['اسم المستخدم','المستخدمين']],['ref','✨','دليل الأرقام','البحث المؤكد',['البحث المؤكد']]];
 async function setOpt(k,v){const ov=S.set[k];S.set[k]=v;await saveSet();audit('edit','الإعدادات','خيار: '+k,`من «${ov??'—'}» لـ «${v}»`);toast('✅ اتحفظ',1200);}
+// ===== قائمة الخط (فاتورة المبيعات / الشراء) =====
+const FX_FAM=[['','خط البرنامج'],['Tahoma','Tahoma'],['Arial','Arial'],['"Segoe UI"','Segoe UI'],['"Times New Roman"','Times New Roman'],['"Simplified Arabic"','Simplified Arabic'],['"Traditional Arabic"','Traditional Arabic'],['"Sakkal Majalla"','Sakkal Majalla'],['Consolas','Consolas (أرقام)']];
+function fxGet(){return Object.assign({fam:'',w:'800',sz:'17',s:true,p:false},S.set.fx||{});}
+function applyFx(){const x=fxGet(),b=document.body.style;b.setProperty('--fxF',x.fam||'inherit');b.setProperty('--fxW',x.w);b.setProperty('--fxS',x.sz+'px');document.body.classList.toggle('fx-s',!!x.s);document.body.classList.toggle('fx-p',!!x.p);}
+async function fxSet(k,v){const x=fxGet();x[k]=v;S.set.fx=x;applyFx();await saveSet();const b=$('#fxBox');if(b)b.innerHTML=fxCard();toast('✅ اتحفظ',1000);}
+function fxCard(){const x=fxGet(),sel=(k,L)=>`<select class="inp" onchange="fxSet('${k}',this.value)">${L.map(([v,t])=>`<option value='${v}' ${String(x[k])===v?'selected':''}>${t}</option>`).join('')}</select>`;
+ return `<div class="sec-t">🔤 قائمة الخط</div><div class="form">
+  <div><label>نوع الخط</label>${sel('fam',FX_FAM)}</div>
+  <div><label>سُمك الخط</label>${sel('w',[['400','عادي'],['700','عريض'],['800','عريض جداً'],['900','تقيل']])}</div>
+  <div><label>حجم الخط</label>${sel('sz',[['15','عادي'],['17','كبير'],['19','كبير جداً'],['21','ضخم']])}</div>
+  <div class="w2"><label>يتطبّق فين؟</label><div class="opt-list">
+   <label class="opt"><span>🛒 فاتورة المبيعات</span><input type="checkbox" class="sw" ${x.s?'checked':''} onchange="fxSet('s',this.checked)"></label>
+   <label class="opt"><span>🚚 فاتورة الشراء</span><input type="checkbox" class="sw" ${x.p?'checked':''} onchange="fxSet('p',this.checked)"></label></div>
+   <small class="muted">بيكبّر ويتخّن: اسم الصنف والكمية والسعر والإجمالي — كلهم بنفس الحجم.</small>
+   <div class="fx-prev" style="font-family:${x.fam?x.fam.replace(/"/g,"'"):'inherit'};font-weight:${x.w};font-size:${x.sz}px">فلتر زيت تويوتا · الكمية 2 · السعر 1,250</div></div></div>`;}
 function applyZoom(){const z=N(S.set.uiZoom)||100;document.body.style.zoom=z===100?'':String(z/100);}
 const PERM_PAGES=()=>NAV.filter(n=>!['home','set','audit'].includes(n[0]));
 const PERM_ACTS=[['edit','تعديل الفواتير'],['del','حذف الفواتير'],['cost','يشوف الأرباح وأسعار الشراء'],['noprice','🚫 ممنوع يغيّر سعر البيع في الفاتورة'],['walbal','📱 يشوف رصيد المحافظ'],['walmv','📱 يعمل حركات على المحافظ (سحب/تحويل)'],['rename','يعدّل اسم البند في الفاتورة (دوستين)']];
@@ -3727,6 +3754,7 @@ function pgSet(arg){
   <div class="card"><div class="sec-t">🔍 شاشة الاستعلام</div><div class="opt-list">${[['inqBuy','يظهر سعر الشراء على طول',false],['inqWhole','يظهر سعر الجملة على طول',false],['inqBar','يظهر الباركود',true],['inqEye','زرار 👁️ يظهر المخفي (للمدير واللي معاه صلاحية الأرباح بس)',true]].map(([k,t,d])=>`<label class="opt"><span>${t}</span><input type="checkbox" class="sw" ${(s[k]==null?d:s[k])?'checked':''} onchange="setOpt('${k}',this.checked)"></label>`).join('')}</div></div>
   <div class="card"><div class="sec-t">🎨 العرض</div><div class="form">
    <div><label>حجم الخط في البرنامج</label><select class="inp" onchange="setOpt('uiZoom',this.value);applyZoom()">${[['100','عادي'],['110','كبير'],['120','كبير جداً'],['90','صغير']].map(([v,t])=>`<option value="${v}" ${String(s.uiZoom||'100')===v?'selected':''}>${t}</option>`).join('')}</select></div></div></div>
+  <div class="card" id="fxBox">${fxCard()}</div>
   <div class="card"><div class="sec-t">🧾 شكل الفاتورة المطبوعة (80 مم)</div>
    <div class="opt-list">${[['rcLogo','لوجو العجواني فوق الفاتورة',true],['rcCode','كود الصنف تحت اسمه',true],['rcPhone','موبايل العميل',true],['rcBal','إجمالي رصيد العميل',true],['rcBar','باركود رقم الفاتورة تحت',true],['rcUser','اسم الكاشير اللي عمل الفاتورة',false],['rcBig','خط أكبر (أوضح في القراية)',false]].map(([k,t,d])=>`<label class="opt"><span>${t}</span><input type="checkbox" class="sw" ${(s[k]==null?d:s[k])?'checked':''} onchange="setOpt('${k}',this.checked)"></label>`).join('')}
    <label class="opt"><span>عدد النسخ في كل طباعة</span><select class="inp" style="width:auto" onchange="setOpt('rcCopies',+this.value)">${[1,2,3].map(n=>`<option ${N(s.rcCopies||1)===n?'selected':''}>${n}</option>`).join('')}</select></label></div>
@@ -4058,7 +4086,7 @@ const PAGES={web:pgWeb,wal:pgWal,chat:pgChat,wh:pgWh,close:pgClose,home:pgHome,p
   try{await DB.open();await loadAll();}catch(e){return bootError(e.message||String(e));}
   if(S.set.auth&&S.set.auth.h){if(!authed())await loginScreen();$('#logoutBtn').style.display='';const un=$('#curUser');if(un)un.textContent='👤 '+curName()+(CU()?'':' (المدير)');}
   try{ntfSince();ntfBadge();}catch{}
-  applyZoom();
+  applyZoom();try{applyFx();}catch(e){}
   $('#menuBtn').onclick=()=>{$('#side').classList.toggle('open');$('#scrim').classList.toggle('open');};
   $('#scrim').onclick=()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('open');};
   const net=()=>{const b=$('#netBadge');b.textContent=navigator.onLine?'متصل':'بدون إنترنت';b.className='net'+(navigator.onLine?'':' off');};
