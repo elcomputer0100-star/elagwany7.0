@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f2a4d"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>العجواني كمبيوتر — الحسابات والمخازن</title>
+<title>العجواني كمبيوتر - إدارة الحسابات والمخازن</title>
 <style>
 :root{
   --navy:#0f2a4d; --navy2:#16365f; --bg:#e8edf5; --card:#fff; --ink:#1b2a41; --muted:#6b7a90;
@@ -600,6 +600,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 .web-th{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#eef2f7;display:inline-flex;align-items:center;justify-content:center}
 .web-if{text-align:center;margin-bottom:10px}.web-pic{width:180px;height:180px;margin:0 auto 8px;border-radius:14px;background:#eef2f7;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px;color:#94a3b8}.web-pic img{width:100%;height:100%;object-fit:cover}.web-pic small{font-size:12px}
 .web-link{background:#f1f5f9;border-radius:12px;padding:10px;margin-top:10px;word-break:break-all;font-size:13px}.web-link .row-acts{margin-top:8px}
+.lossbox{flex-wrap:wrap}.slinf{flex-basis:100%;display:flex;gap:6px;justify-content:center;font-size:12px;line-height:1.3;white-space:nowrap;margin-top:2px}.slinf span{background:#eef3fb;border-radius:6px;padding:0 5px;color:#56657a}.slinf b{color:#0f2a4d}.slinf .sl-b{background:#fff3e2}.slinf .sl-b b{color:#b45309}
 </style>
 </head>
 <body>
@@ -617,7 +618,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 4.8</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.0</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -915,7 +916,15 @@ function syBadge(){const b=$('#syncBadge');if(!b)return;if(!syOn()){b.style.disp
 async function syStart(){if(!syOn())return syBadge();SY.sharedJSON=JSON.stringify(syShared());await syCount();SY.last=await syKV('last')||'';syBadge();clearInterval(SY.timer);
   SY.timer=setInterval(()=>{if(document.visibilityState==='visible')syRun();},20000);addEventListener('online',()=>syRun());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syRun();});setTimeout(syRun,1500);}
 // أوامر من الإعدادات
-async function syConnect(){const url=val('syU'),key=val('syK'),em=val('syE'),pw=$('#syP').value;if(!url||!key||!em||!pw)return toast('اكتب الأربع خانات');
+const AG_SB={url:'https://sbvitbfeahtzddfswqvr.supabase.co',key:'sb_publishable_edBvN-fE_eCzNG-T0AqzWg_RxOacwqv',email:'elagwany9095@gmail.com'};
+function agSyAsk(){try{if(syCfg()?.ref||sessionStorage.getItem('sy_ask'))return;if(!navigator.onLine||$('#modalHost').innerHTML||(S.set.auth&&!sessionStorage.getItem('alg_ok')))return setTimeout(agSyAsk,4000);
+  sessionStorage.setItem('sy_ask','1');
+  modal('☁️ اربط الجهاز ده بسيرفر المحل',`<p style="margin-top:0">الجهاز ده لسه مش مربوط بالسيرفر. اكتب <b>باسورد المحل</b> ودوس ربط — والجهاز يسحب كل البيانات ويفضل متزامن مع باقي الأجهزة.</p>
+   <div class="form"><div class="w2"><label>إيميل المحل</label><input class="inp" id="syE" dir="ltr" autocapitalize="off" value="${esc(AG_SB.email)}"></div><div class="w2"><label>باسورد المحل</label><input class="inp" id="syP" type="password" dir="ltr" autofocus onkeydown="if(event.key==='Enter')agSyGo()"></div></div>`,
+   `<button class="btn pri" onclick="agSyGo()">☁️ اربط</button><button class="btn ghost" onclick="closeModal()">مش دلوقتي</button>`);}catch(e){}}
+function agSyGo(){const em=val('syE'),pw=$('#syP').value;if(!pw)return toast('اكتب باسورد المحل');closeModal();syConnect({url:AG_SB.url,key:AG_SB.key,em,pw});}
+addEventListener('load',()=>setTimeout(agSyAsk,3500));
+async function syConnect(a){const url=a?a.url:val('syU'),key=a?a.key:val('syK'),em=a?a.em:val('syE'),pw=a?a.pw:$('#syP').value;if(!url||!key||!em||!pw)return toast('اكتب الأربع خانات');
   toast('⏳ بتصل بالسيرفر...');try{await syLogin(url,key,em,pw);const rows=await syRpc('pull_docs',{since:0,lim:1});audit('other','المزامنة','ربط الجهاز بالسيرفر',url);
     if(!rows.length&&S.items.length){confirmBox(`✅ اتصلت بالسيرفر.<br>السيرفر <b>فاضي</b>، والجهاز ده فيه بيانات (${f(S.items.length)} صنف · ${f(S.invoices.length)} فاتورة).<br><b>أرفعها للسيرفر؟</b> (ده بيتعمل مرة واحدة من أول جهاز بس)`,()=>syUploadAll(false),'⬆️ ارفع البيانات');}
     else if(rows.length&&(S.items.length||S.invoices.length)){confirmBox(`✅ اتصلت بالسيرفر، والسيرفر فيه بيانات.<br>عشان الجهاز ده يبقى زي باقي الأجهزة، هنمسح اللي عليه ونسحب بيانات السيرفر.`,()=>syDownloadAll(),'⬇️ اسحب بيانات السيرفر');}
@@ -992,10 +1001,11 @@ function syCard(){const c=syCfg(),on=syOn();setTimeout(async()=>{try{const r=awa
    <div class="kv"><span>السيرفر</span><b dir="ltr" style="font-size:12px">${esc(c.url)}</b></div><div class="kv"><span>الحساب</span><b dir="ltr">${esc(c.email)}</b></div><div class="kv"><span>كود الجهاز ده</span><b>${syDev()}</b></div>
    <div class="row-acts" style="margin-top:10px"><button class="btn pri" onclick="syRun().then(()=>pgSet('data'))">🔄 زامن دلوقتي</button><button class="btn navy" onclick="syCompare()">📊 قارن الجهاز بالسيرفر</button><button class="btn ghost" id="syResBtn" style="display:none" onclick="syUploadAll(true,true)">⏯️ كمّل الرفع من حيث وقف</button><button class="btn ghost" onclick="syDownloadAll()">⬇️ اسحب كل بيانات السيرفر</button>
    <button class="btn ghost" onclick="confirmBox('ده هيخلي بيانات السيرفر وكل الأجهزة زي الجهاز ده بالظبط (اللي مش موجود هنا هيتمسح من الكل). استخدمه بس لو حمّلت ملف داتا جديد هنا.',()=>syUploadAll(true),'⬆️ استبدل بيانات السيرفر')">⬆️ استبدل بيانات السيرفر بالجهاز ده</button><button class="btn ghost" style="color:var(--red)" onclick="syDisconnect()">فصل</button></div>`
-  :`<div class="note">اربط كل أجهزة المحل بسيرفر واحد: أي فاتورة تتعمل على أي جهاز توصل لكل الأجهزة، ولو النت قاطع الفواتير بتتحفظ وتتبعت لوحدها أول ما يرجع. السيرفر <b>Supabase</b> مجاني.<br><b>خطوات التجهيز (مرة واحدة):</b><br>1) اعمل حساب على <b dir="ltr">supabase.com</b> واعمل مشروع جديد.<br>2) افتح <b>SQL Editor</b>، انسخ الكود اللي تحت والصقه ودوس <b>Run</b>.<br>3) من <b>Authentication ← Users ← Add user</b> اعمل إيميل وباسورد للمحل (علّم Auto confirm).<br>4) من <b>Project Settings ← API</b> انسخ <b dir="ltr">Project URL</b> و <b dir="ltr">anon public key</b> (أو Publishable key) وحطهم هنا.</div>
-   <details style="margin:10px 0"><summary style="cursor:pointer;font-weight:700">📋 كود السيرفر (SQL) — دوس هنا</summary><textarea class="inp" id="sySql" readonly dir="ltr" style="height:160px;font:12px monospace;margin-top:8px">${esc(sySQL())}</textarea><button class="btn sm ghost" style="margin-top:6px" onclick="copyText($('#sySql').value)">📋 انسخ الكود</button></details>
-   <div class="form"><div class="w2"><label>Project URL</label><input class="inp" id="syU" dir="ltr" placeholder="https://xxxx.supabase.co" value="${esc(c?.url||'')}"></div><div class="w2"><label>anon public key (أو Publishable key)</label><input class="inp" id="syK" dir="ltr" placeholder="eyJhbGciOi..." value="${esc(c?.key||'')}"></div>
-   <div><label>إيميل المحل</label><input class="inp" id="syE" dir="ltr" autocapitalize="off" value="${esc(c?.email||'')}"></div><div><label>باسورد المحل</label><input class="inp" id="syP" type="password" dir="ltr"></div></div>
+  :`<div class="note">☁️ اربط الجهاز ده بسيرفر المحل — اكتب <b>باسورد المحل</b> بس ودوس ربط. (بيانات السيرفر متسجلة جوه البرنامج)</div>
+   <div class="form"><div><label>إيميل المحل</label><input class="inp" id="syE" dir="ltr" autocapitalize="off" value="${esc(c?.email||AG_SB.email)}"></div><div><label>باسورد المحل</label><input class="inp" id="syP" type="password" dir="ltr" onkeydown="if(event.key==='Enter')syConnect()"></div></div>
+   <details style="margin:10px 0"><summary style="cursor:pointer;font-weight:700;color:var(--muted)">⚙️ إعدادات متقدمة (سيرفر تاني)</summary>
+   <div class="form" style="margin-top:8px"><div class="w2"><label>Project URL</label><input class="inp" id="syU" dir="ltr" value="${esc(c?.url||AG_SB.url)}"></div><div class="w2"><label>anon public key (أو Publishable key)</label><input class="inp" id="syK" dir="ltr" value="${esc(c?.key||AG_SB.key)}"></div></div>
+   <textarea class="inp" id="sySql" readonly dir="ltr" style="height:120px;font:12px monospace;margin-top:8px">${esc(sySQL())}</textarea><button class="btn sm ghost" style="margin-top:6px" onclick="copyText($('#sySql').value)">📋 انسخ كود السيرفر (SQL)</button></details>
    <button class="btn pri" style="margin-top:10px" onclick="syConnect()">☁️ اربط الجهاز ده بالسيرفر</button>`}</div>`;}
 
 let DV=0; // عدّاد تغيير البيانات (للكاش)
@@ -2193,7 +2203,7 @@ async function splitSave(mode){const sel=cart.lines.filter(l=>l._sel);if(!sel.le
 function renderCartDsk(box){const n=cart.lines.length;
   box.innerHTML=!n?`<div class="empty">🛒 الفاتورة فاضية — اكتب الكود في السطر اللي فوق أو امسح الباركود</div>`:cart.lines.map((l,i)=>{const it=item(l.iid);return`<div class="dk-row${l.iid===CART_LAST?' last':''}${l._sel?' sel':''}"><span class="muted">${n-i}</span><span class="dk-code"><bdi>${esc(l.code||'')}</bdi>${l.code?'<button type="button" class="dk-cp" title="نسخ الكود" onclick="copyText(this.previousElementSibling.textContent)">📋</button>':''}<button type="button" class="dk-sel${l._sel?' on':''}" title="اختار الصنف عشان تنقله لفاتورة تانية" onclick="selTgl(${i})">${l._sel?'✔':''}</button>${lhArw(l,i)}</span><span class="dk-name" ${l.x?'':`data-lp="${l.iid}" data-lpk="s" data-li="${i}" title="ضغطة طويلة: بيانات الصنف · دوستين: تعديل الاسم في الفاتورة دي"`}><b>${esc(l.name)}</b>${l.nm0?' <small title="الاسم متعدّل في الفاتورة دي">✏️</small>':''}${l.x?' <small class="xtag">➕ بند إضافي</small>':''}${it?.partNo?` <span class="pn-chip" onclick="copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><span class="muted">${it?f(it.qty):'-'}</span>
   <span class="qty"><button onclick="stepLine(${i},-1)">−</button><input inputmode="decimal" value="${l.qty}" oninput="updLine(${i},'qty',this.value)" onfocus="this.select()"><button onclick="stepLine(${i},1)">+</button></span>
-  <span class="lossbox"><input class="cellinp${lossOf(l)?' loss':''}" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()">${lossW(l,i)}</span><input class="cellinp dscin" inputmode="decimal" value="${N(l.dsc)||''}" placeholder="0" ${priceLocked()?'readonly':''} oninput="updLine(${i},'dsc',this.value)" onfocus="this.select()"><span class="pbt"><b id="lt${i}">${f(N(l.qty)*lnSP(l))}</b><span class="pba" id="lba${i}">${slBA(l)}</span></span><button class="btn xs red" onclick="delLine(${i})">✕</button></div>${lhPanel(l,i,1)}`;}).join('')+selBar();}
+  <span class="lossbox"><input class="cellinp${lossOf(l)?' loss':''}" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()">${lossW(l,i)}${slInf(l)}</span><input class="cellinp dscin" inputmode="decimal" value="${N(l.dsc)||''}" placeholder="0" ${priceLocked()?'readonly':''} oninput="updLine(${i},'dsc',this.value)" onfocus="this.select()"><span class="pbt"><b id="lt${i}">${f(N(l.qty)*lnSP(l))}</b><span class="pba" id="lba${i}">${slBA(l)}</span></span><button class="btn xs red" onclick="delLine(${i})">✕</button></div>${lhPanel(l,i,1)}`;}).join('')+selBar();}
 function renderSumDsk(){const c=cust(cart.cid),sale=cart.kind==='sale';
   $('#dkBar').innerHTML=`<span id="dkNo" class="dk-no ${sale?'':'ret'}">${cart.editId?'تعديل ':''}${sale?'فاتورة':'مرتجع'} <b>${curNo()}</b></span><div class="dk-seg"><button class="${sale?'on':''}" onclick="setKind('sale')">🛒 بيع</button><button class="${!sale?'on':''}" onclick="setKind('return')">↩️ مرتجع</button><button onclick="showHeld()">⏸️ معلّقة (${S.held.length})</button></div>
    ${whSel(cart.wh,"setCartWh(this.value)",sale?'🏬 بيع من':'🏬 يرجع لـ')}
@@ -2371,6 +2381,11 @@ function lossOf(l){if(!cart||cart.kind!=='sale')return false;const b=lossBuy(l),
 function lossEq(l){const b=lossBuy(l),it=item(l.iid),bb=N(it&&it.buy!=null?it.buy:l.buy);const p=lnSP(l);return !(b>0&&p<b-0.0001)&&!(bb>0&&p<bb-0.0001);}
 const lossLbl=()=>avgOn()?'سعر التكلفة':'سعر الشراء';
 function lossTip(l){const it=item(l.iid),bb=N(it&&it.buy!=null?it.buy:l.buy),sc=!CU()||canAct('cost');return 'سعر البيع '+(lossEq(l)?'بيساوي':'أقل من')+' سعر الشراء/التكلفة'+(sc?' (شراء '+f(bb)+(N(it&&it.avg)>0?' · تكلفة '+f(it.avg):'')+')':'');}
+// جنب سعر البيع: آخر سعر للعميل + سعر الشراء
+function slInf(l){if(!cart||cart.kind!=='sale'||l.x)return '';const it=item(l.iid);if(!it)return '';const c=cust(cart.cid);let a='',b='';
+ if(c){const L=lhList(l.iid,c.id);a=L.length?`<span class="sl-a" title="آخر سعر بعته لـ ${esc(c.name)} — فاتورة ${esc(String(L[0].no))} · ${esc(L[0].date||'')}">آخر <b>${f(L[0].p)}</b></span>`:`<span class="sl-a" title="العميل ده ما اشتراش الصنف ده قبل كده">آخر <b>—</b></span>`;}
+ if(can('purch'))b=`<span class="sl-b" title="سعر شراء الصنف">ش <b>${f(N(it.buy))}</b></span>`;
+ return a||b?`<div class="slinf">${a}${b}</div>`:'';}
 function lossW(l,i){return `<span class="lossw" id="lw${i}" title="${lossTip(l)}" onclick="toast('⚠️ '+this.title,3500)" style="${lossOf(l)?'':'display:none'}">${LOSS_SVG}</span>`;}
 function lossUpd(i){const w=$('#lw'+i),l=cart.lines[i];if(!w||!l)return;const b=lossOf(l);w.style.display=b?'':'none';w.title=lossTip(l);const inp=w.parentNode.querySelector('input');if(inp)inp.classList.toggle('loss',b);}
 function lossAsk(again){if(LOSS_OK||cart.kind!=='sale')return false;const L=cart.lines.filter(l=>N(l.qty)>0&&lossOf(l));if(!L.length)return false;const sc=!CU()||canAct('cost');
