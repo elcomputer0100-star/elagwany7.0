@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.5</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.6</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -3895,18 +3895,18 @@ function pgSet(arg){
   <div><label>💰 صوت الكاشير (تشا-تشينج) مع البيع والتحصيل</label><select class="inp" id="pcSnd" onchange="S.set.cashSnd=this.value==='1';saveSet();if(this.value==='1')chaChing();toast('اتحفظ')"><option value="1">شغال</option><option value="0">مقفول</option></select></div>
   <div><label>طباعة تلقائية بعد حفظ الفاتورة</label><select class="inp" id="pcAuto" onchange="S.set.autoPrint=this.value==='1';$('#sAuto').value=this.value;saveSet();toast('اتحفظ')"><option value="0">لا</option><option value="1">أيوه</option></select></div></div>
   <div class="note" style="margin-top:10px">لو في طابعة بلوتوث متوصلة، «طباعة 80مم» بتطبع عليها علطول. ولو مفيش، بتفتح نافذة الطباعة العادية. فاتورة A4 دايماً بتطبع من نافذة الطباعة.</div>
-  <button class="btn ghost" onclick="testPrint()">🧾 فاتورة تجريبية</button></div>
+  <button class="btn ghost" onclick="testPrint()">🧾 فاتورة تجريبية</button>${agCard('cash')}</div>
   <div class="card"><div class="sec-t">📄 إعدادات الفاتورة الكبيرة</div>
   <div class="form" style="margin-bottom:10px"><div><label>مقاس الفاتورة الكبيرة</label><select class="inp" id="sBig2" onchange="S.set.bigSz=this.value;saveSet();toast('اتحفظ')"><option value="a4">A4 — ورقة كاملة</option><option value="a5">A5 — نص ورقة</option></select></div></div>
   ${prnSel('big',['qz','sys'])}
-  <div class="note" style="margin-top:8px">اختار المقاس وطريقة الطباعة للفاتورة الكبيرة زي الكاشير. «طابعة الكمبيوتر مباشر» بتطبع على طول من غير نافذة.</div></div>
+  <div class="note" style="margin-top:8px">اختار المقاس وطريقة الطباعة للفاتورة الكبيرة زي الكاشير. «طابعة الكمبيوتر مباشر» بتطبع على طول من غير نافذة.</div>${agCard('big')}</div>
   <div class="card">${privCard()}</div>
   <div class="card"><div class="sec-t">🏷️ إعدادات طابعة الباركود</div>${prnSel('label')}
   <div class="form"><div><label>عرض الملصق (مم)</label><input class="inp" inputmode="decimal" id="slW" value="${lblCur().w}"></div><div><label>ارتفاع الملصق (مم)</label><input class="inp" inputmode="decimal" id="slH" value="${lblCur().h}"></div>
   <div><label>نوع أوامر الطابعة</label><select class="inp" id="slLang"><option value="tspl">طابعة ملصقات (TSPL) — Xprinter وأغلب طابعات الباركود</option><option value="escpos">طابعة كاشير بتطبع ملصقات (ESC/POS)</option></select></div>
   <div><label>المسافة بين الملصقات (مم)</label><input class="inp" inputmode="decimal" id="slGap" value="${s.labelGap??2}"></div>
   <div class="w2"><label><input type="checkbox" class="chk" id="slInv" ${s.lblInvert?'checked':''}> عكس الألوان (علّم عليها لو الملصق طلع أسود والكلام أبيض)</label></div></div>
-  <div class="row-acts" style="margin-top:12px"><button class="btn pri" onclick="saveLblSet()">💾 حفظ</button><a class="btn ghost" href="#labels" style="text-decoration:none">🏷️ صفحة طباعة الباركود</a></div></div>
+  <div class="row-acts" style="margin-top:12px"><button class="btn pri" onclick="saveLblSet()">💾 حفظ</button><a class="btn ghost" href="#labels" style="text-decoration:none">🏷️ صفحة طباعة الباركود</a></div>${agCard('label')}</div>
   <div class="card"><div class="sec-t">🎨 تصميم ملصق الباركود</div><div id="ldBox"></div></div>
   <div class="card"><div class="sec-t">🔐 اسم المستخدم وكلمة السر</div><div class="note">لو حطيت يوزر وباسورد، البرنامج هيطلبهم كل مرة تفتحه. احفظهم كويس — لو نسيتهم مش هتعرف تدخل على الجهاز ده.</div>
   <div class="form"><div class="w2"><label>اسم المستخدم</label><input class="inp" id="auU" value="${esc(s.auth?.u||'')}" autocomplete="off" autocapitalize="off"></div><div><label>كلمة السر ${s.auth?'الجديدة':''}</label><input class="inp" type="password" id="auP" autocomplete="new-password"></div><div><label>تأكيد كلمة السر</label><input class="inp" type="password" id="auP2" autocomplete="new-password"></div></div>
@@ -4574,45 +4574,49 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
  window.insNav=()=>SA()?'':`<a href="javascript:void 0" onclick="seenNew('inst');insBig(true)"><span class="ic">📲</span>ثبّت البرنامج على الشاشة${newB('inst')}</a>`;
  window.insLink=()=>location.origin+location.pathname+'?install';})();
 
-/* ================= الطباعة المشتركة بين الأجهزة ================= */
-const AGP_ST='agp_station', AGP_TG='agp_target';
-function agStName(){try{return localStorage.getItem(AGP_ST)||'';}catch(e){return '';}}
-function agTarget(){try{return localStorage.getItem(AGP_TG)||'';}catch(e){return '';}}
-function agSetTarget(v){try{v?localStorage.setItem(AGP_TG,v):localStorage.removeItem(AGP_TG);}catch(e){}}
-function agSetStation(v){try{v?localStorage.setItem(AGP_ST,v):localStorage.removeItem(AGP_ST);}catch(e){}agStLoop();}
+/* ================= الطباعة المشتركة بين الأجهزة (لكل طابعة) ================= */
+const AGP_PT={cash:'الكاشير',big:'الفاتورة الكبيرة',label:'الباركود'};
+function agStOf(pt){try{return localStorage.getItem('agp_st_'+pt)||'';}catch(e){return '';}}
+function agTgOf(pt){try{return localStorage.getItem('agp_tg_'+pt)||'';}catch(e){return '';}}
+function agSetSt(pt,v){try{v?localStorage.setItem('agp_st_'+pt,v):localStorage.removeItem('agp_st_'+pt);}catch(e){}agStLoop();}
+function agSetTg(pt,v){try{v?localStorage.setItem('agp_tg_'+pt,v):localStorage.removeItem('agp_tg_'+pt);}catch(e){}}
 function agClean(s){return String(s||'').replace(/['"`<>]/g,'').trim().slice(0,24);}
+function agAnySt(){return ['cash','big','label'].some(pt=>agStOf(pt));}
 
 let _agWL=null;
 async function agWake(on){try{if(on&&navigator.wakeLock&&!_agWL){_agWL=await navigator.wakeLock.request('screen');}else if(!on&&_agWL){await _agWL.release();_agWL=null;}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&agStName())agWake(true);});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&agAnySt())agWake(true);});
 
 let _agTimer=null,_agBusy=false,_agBeatT=0;const _agDoing=new Set();
-function agStLoop(){clearInterval(_agTimer);_agTimer=null;if(!agStName()){agWake(false);return;}agWake(true);_agTimer=setInterval(agStTick,1500);agStTick();}
-async function agStBeat(){try{await syRpc('ag_station_beat',{p_name:agStName(),p_dev:syDev()});}catch(e){}}
+function agStLoop(){clearInterval(_agTimer);_agTimer=null;if(!agAnySt()){agWake(false);return;}agWake(true);_agTimer=setInterval(agStTick,1500);agStTick();}
+async function agStBeat(){for(const pt of ['cash','big','label']){const nm=agStOf(pt);if(nm){try{await syRpc('ag_station_beat',{p_name:nm,p_ptype:pt,p_dev:syDev()});}catch(e){}}}}
 async function agStTick(){
-  if(_agBusy||!agStName()||!syOn()||!navigator.onLine)return;_agBusy=true;
+  if(_agBusy||!agAnySt()||!syOn()||!navigator.onLine)return;_agBusy=true;
   try{
     const now=Date.now();if(now-_agBeatT>7000){_agBeatT=now;await agStBeat();}
-    const jobs=await syRpc('ag_print_pull',{p_station:agStName()})||[];
-    for(const j of jobs){
-      if(_agDoing.has(j.id))continue;_agDoing.add(j.id);
-      try{
-        const nc=Math.max(1,N(j.copies)||1);
-        for(let i=0;i<nc;i++)await printInvoice(j.inv,'80',!!j.purch,true);
-        await syRpc('ag_print_done',{p_id:j.id});
-        try{toast('🖨️ طبعت فاتورة رقم '+((j.inv&&j.inv.no)||'')+(j.by_dev?' ('+j.by_dev+')':''),4000);}catch(e){}
-      }catch(e){}
-      _agDoing.delete(j.id);
+    for(const pt of ['cash','big','label']){const nm=agStOf(pt);if(!nm)continue;
+      let jobs=[];try{jobs=await syRpc('ag_print_pull',{p_station:nm,p_ptype:pt})||[];}catch(e){continue;}
+      for(const j of jobs){
+        if(_agDoing.has(j.id))continue;_agDoing.add(j.id);
+        try{
+          const nc=Math.max(1,N(j.copies)||1);
+          if(pt==='label'){await _agOrigLbl(j.inv,true);}
+          else{for(let i=0;i<nc;i++)await printInvoice(j.inv,pt==='big'?'a4':'80',!!j.purch,true);}
+          await syRpc('ag_print_done',{p_id:j.id});
+          try{toast('🖨️ طبعت '+(pt==='label'?'باركود':'فاتورة رقم '+((j.inv&&j.inv.no)||''))+(j.by_dev?' ('+j.by_dev+')':''),4000);}catch(e){}
+        }catch(e){}
+        _agDoing.delete(j.id);
+      }
     }
   }catch(e){}finally{_agBusy=false;}
 }
-addEventListener('online',()=>{if(agStName())agStTick();});
+addEventListener('online',()=>{if(agAnySt())agStTick();});
 
-async function agSendPrint(inv,isPurch){
-  const st=agTarget(),nc=Math.max(1,N(S.set.rcCopies)||1);let id;
-  try{toast('⏳ ببعت الطباعة لـ «'+st+'»...',2500);
-    id=N(await syRpc('ag_print_push',{p_station:st,p_kind:inv.kind,p_purch:!!isPurch,p_inv:inv,p_copies:nc,p_dev:syDev()}));
-  }catch(e){toast('❌ تعذّر إرسال الطباعة: '+(e.message||''),5000);return;}
+async function agSend(pt,payload,meta){
+  meta=meta||{};const st=agTgOf(pt);let id;
+  try{toast('⏳ ببعت لـ «'+st+'»...',2500);
+    id=N(await syRpc('ag_print_push',{p_station:st,p_ptype:pt,p_kind:meta.kind||'',p_purch:!!meta.purch,p_inv:payload,p_copies:Math.max(1,N(meta.copies)||1),p_dev:syDev()}));
+  }catch(e){toast('❌ تعذّر الإرسال: '+(e.message||''),5000);return;}
   const t0=Date.now();
   while(Date.now()-t0<5000){
     await new Promise(r=>setTimeout(r,600));
@@ -4620,60 +4624,68 @@ async function agSendPrint(inv,isPurch){
     if(s==='printed'){toast('✅ اتطبعت على «'+st+'»',3500);return;}
     if(s==null)break;
   }
-  modal('⚠️ المحطة مش متصلة',`<p style="margin-top:0">محطة الطباعة «<b>${esc(st)}</b>» مش متصلة دلوقتي.</p><p class="muted" style="margin:0">تعلّق الأمر ويطبع أول ما المحطة تشتغل، ولا تلغيه؟</p>`,
-    `<button class="btn pri" onclick="agPinJob()">📌 علّق الأمر</button><button class="btn ghost" onclick="agCancelJob(${id})">❌ إلغاء</button>`);
+  modal('⚠️ المحطة مش متصلة',`<p style="margin-top:0">محطة «<b>${esc(st)}</b>» (${AGP_PT[pt]}) مش متصلة دلوقتي.</p><p class="muted" style="margin:0">تعلّق الأمر ويطبع أول ما المحطة تشتغل، ولا تلغيه؟</p>`,
+    `<button class="btn pri" onclick="agPin()">📌 علّق الأمر</button><button class="btn ghost" onclick="agCancel(${id})">❌ إلغاء</button>`);
 }
-function agPinJob(){closeModal();toast('📌 الأمر اتعلّق — هيتطبع أول ما المحطة تشتغل',4500);}
-async function agCancelJob(id){closeModal();try{await syRpc('ag_print_cancel',{p_id:id});}catch(e){}toast('اتلغى الأمر',2500);}
+function agPin(){closeModal();toast('📌 الأمر اتعلّق — هيتطبع أول ما المحطة تشتغل',4500);}
+async function agCancel(id){closeModal();try{await syRpc('ag_print_cancel',{p_id:id});}catch(e){}toast('اتلغى الأمر',2500);}
 
-/* اعتراض زرار الطباعة 80مم: لو فيه محطة مختارة، ابعتلها */
+/* اعتراض الطباعة: لو في محطة مختارة للنوع ده، ابعتلها */
 const _agOrigPI=printInvoice;
 printInvoice=async function(inv,fmt,isPurch,_local){
-  if(fmt!=='a4'&&!_local&&agTarget()&&syOn()&&navigator.onLine)return agSendPrint(inv,!!isPurch);
+  const pt=(fmt==='a4')?'big':'cash';
+  if(!_local&&agTgOf(pt)&&syOn()&&navigator.onLine)return agSend(pt,inv,{kind:inv.kind,purch:!!isPurch,copies:Math.max(1,N(S.set.rcCopies)||1)});
   return _agOrigPI(inv,fmt,isPurch);
 };
+const _agOrigLbl=lbPrintList;
+lbPrintList=async function(list,_local){
+  if(!_local&&agTgOf('label')&&syOn()&&navigator.onLine)return agSend('label',list,{copies:1});
+  return _agOrigLbl(list);
+};
 
-/* دوسة طويلة على زرار «طباعة 80مم» تفتح الإعدادات */
-let _agLpT=null,_agLpFired=false,_agLpX=0,_agLpY=0;
-function _agIs80(b){return b&&b.tagName==='BUTTON'&&/طباعة\s*80/.test(b.textContent||'');}
-function _agLpCancel(){if(_agLpT){clearTimeout(_agLpT);_agLpT=null;}}
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(_agIs80(b)){_agLpFired=false;_agLpX=e.clientX;_agLpY=e.clientY;_agLpCancel();_agLpT=setTimeout(()=>{_agLpT=null;_agLpFired=true;try{navigator.vibrate&&navigator.vibrate(25);}catch(x){}agPrintSettings();},600);}},true);
-document.addEventListener('pointermove',e=>{if(_agLpT&&(Math.abs(e.clientX-_agLpX)>10||Math.abs(e.clientY-_agLpY)>10))_agLpCancel();},true);
-document.addEventListener('pointerup',_agLpCancel,true);
-document.addEventListener('pointercancel',_agLpCancel,true);
-document.addEventListener('click',e=>{if(_agLpFired){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();_agLpFired=false;}},true);
-
-function agPrintSettings(){
-  const tgt=agTarget(),mySt=agStName();
-  modal('🖨️ إعدادات الطباعة المشتركة',
-   `<div class="note" style="margin-top:0">بتطبع دلوقتي على: <b>${tgt?esc(tgt):'🖥️ هذا الجهاز'}</b></div>
-    <h4 style="margin:14px 0 6px">اطبع على محطة</h4>
-    <div id="agpList" class="list-pick"><div class="muted">بحمّل المحطات...</div></div>
-    <button class="btn ghost" style="margin-top:8px" onclick="agpRefresh()">🔄 تحديث القائمة</button>
-    <hr style="margin:16px 0;border:none;border-top:1px solid #e3e8f0">
-    <h4 style="margin:0 0 6px">خلّي الجهاز ده محطة طباعة</h4>
-    ${mySt
-      ? `<div class="note">الجهاز ده شغّال كمحطة باسم: <b>${esc(mySt)}</b></div><button class="btn red" style="margin-top:8px" onclick="agpStopStation()">❌ إلغاء المحطة</button>`
-      : `<div style="display:flex;gap:8px"><input class="inp grow" id="agpName" placeholder="اسم المحطة (مثلاً: مكتب الطباعة)" maxlength="24"><button class="btn pri" onclick="agpMakeStation()">تفعيل</button></div><div class="muted" style="margin-top:6px">لازم طابعة متوصلة بالجهاز ده (QZ Tray أو بلوتوث) عشان يطبع صامت.</div>`}`,
-   `<button class="btn" onclick="closeModal()">إغلاق</button>`);
-  agpRefresh();
+/* بلوك المحطة داخل الإعدادات (لكل طابعة) */
+function agCard(pt){
+  const tg=agTgOf(pt),me=agStOf(pt);
+  return `<div style="margin-top:12px;padding:11px;border:1px dashed #cdd6e4;border-radius:11px;background:#fafcff">
+    <div class="sec-t" style="margin:0 0 6px">🔗 طباعة مشتركة — ${AGP_PT[pt]}</div>
+    <div class="kv"><span>بتطبع على</span><b>${tg?esc(tg):'🖥️ هذا الجهاز'}</b></div>
+    ${me
+      ? `<div class="note" style="margin-top:8px">الجهاز ده محطة طباعة لـ«${AGP_PT[pt]}» باسم: <b>${esc(me)}</b></div><button class="btn ghost sm" style="color:var(--red);margin-top:8px" onclick="agMakeSt('${pt}',0)">❌ إلغاء المحطة</button>`
+      : `<div class="row-acts" style="margin-top:8px"><button class="btn pri sm" onclick="agMakeSt('${pt}',1)">🖨️ خلّي الجهاز ده محطة طباعة</button></div>`}
+    <div style="margin-top:10px"><small class="muted">ربط بمحطة (اطبع عليها):</small>
+    <div id="agL_${pt}" class="list-pick" style="margin-top:5px"><div class="muted">دوس «تحديث المحطات»</div></div>
+    <button class="btn ghost sm" style="margin-top:6px" onclick="agFill('${pt}')">🔄 تحديث المحطات</button></div>
+  </div>`;
 }
-async function agpRefresh(){
-  const box=$('#agpList');if(!box)return;
-  if(!syOn()||!navigator.onLine){box.innerHTML='<div class="muted neg">مفيش اتصال بالسيرفر — لازم المزامنة تكون شغالة على الجهاز ده.</div>';return;}
-  let rows=[];try{rows=await syRpc('ag_stations',{})||[];}catch(e){box.innerHTML='<div class="muted neg">تعذّر تحميل المحطات</div>';return;}
-  const tgt=agTarget();const row=(on,label,name)=>`<div onclick="agpPick('${name}')" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid #e3e8f0;border-radius:10px;margin-bottom:6px;cursor:pointer;${(tgt===name||(!tgt&&name===''))?'background:#eaf4ff;border-color:#8bc0ff':''}"><span>${label}</span>${(tgt===name||(!tgt&&name===''))?'<b style="color:#0a66c2">✓</b>':''}</div>`;
-  let h=row(true,'🖥️ هذا الجهاز (طباعة محلية)','');
-  rows.filter(r=>r.name!==agStName()).forEach(r=>{h+=row(r.online,(r.online?'🟢 ':'⚪ ')+esc(r.name),agClean(r.name));});
-  if(!rows.filter(r=>r.name!==agStName()).length)h+='<div class="muted" style="margin-top:4px">مفيش محطات تانية. فعّل محطة على الجهاز اللي فيه الطابعة.</div>';
+function agMakeSt(pt,on){
+  if(!on){agSetSt(pt,'');toast('اتلغت المحطة',2500);pgSet('print');return;}
+  modal('🖨️ محطة طباعة — '+AGP_PT[pt],`<div class="form"><div class="w2"><label>اكتب اسم للمحطة</label><input class="inp" id="agNm" maxlength="24" placeholder="مثلاً: مكتب الطباعة" autofocus onkeydown="if(event.key==='Enter')agMakeSt2('${pt}')"></div></div><div class="note">لازم طابعة ${AGP_PT[pt]} متوصلة بالجهاز ده عشان يطبع صامت.</div>`,
+   `<button class="btn pri" onclick="agMakeSt2('${pt}')">تفعيل</button><button class="btn ghost" onclick="closeModal()">إلغاء</button>`);
+}
+function agMakeSt2(pt){const n=agClean(val('agNm'));if(!n)return toast('اكتب اسم للمحطة');agSetSt(pt,n);agStBeat();closeModal();toast('✅ الجهاز بقى محطة «'+n+'» لـ'+AGP_PT[pt],4500);pgSet('print');}
+async function agFill(pt){
+  const box=$('#agL_'+pt);if(!box)return;
+  if(!syOn()||!navigator.onLine){box.innerHTML='<div class="muted neg">لازم المزامنة تكون شغالة على الجهاز ده.</div>';return;}
+  let rows=[];try{rows=await syRpc('ag_stations',{p_ptype:pt})||[];}catch(e){box.innerHTML='<div class="muted neg">تعذّر تحميل المحطات</div>';return;}
+  const tg=agTgOf(pt),me=agStOf(pt);
+  const row=(sel,label,name)=>`<div onclick="agPick('${pt}','${name}')" style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid #e3e8f0;border-radius:9px;margin-bottom:5px;cursor:pointer;${sel?'background:#eaf4ff;border-color:#8bc0ff':''}"><span>${label}</span>${sel?'<b style="color:#0a66c2">✓</b>':''}</div>`;
+  let h=row(!tg,'🖥️ هذا الجهاز (طباعة محلية)','');
+  const others=rows.filter(r=>agClean(r.name)!==me);
+  others.forEach(r=>{const nm=agClean(r.name);h+=row(tg===nm,(r.online?'🟢 ':'⚪ ')+esc(nm),nm);});
+  if(!others.length)h+='<div class="muted" style="margin-top:3px">مفيش محطات لـ«'+AGP_PT[pt]+'». فعّل محطة على الجهاز اللي فيه الطابعة.</div>';
   box.innerHTML=h;
 }
-function agpPick(name){agSetTarget(name);toast(name?('✅ هتطبع على «'+name+'»'):'✅ هتطبع على هذا الجهاز',3000);agPrintSettings();}
-function agpMakeStation(){const n=agClean(val('agpName'));if(!n)return toast('اكتب اسم للمحطة');agSetStation(n);agStBeat();toast('✅ الجهاز بقى محطة طباعة باسم «'+n+'»',4500);agPrintSettings();}
-function agpStopStation(){agSetStation('');toast('اتلغت المحطة — الجهاز يطبع عادي',3000);agPrintSettings();}
+function agPick(pt,name){agSetTg(pt,name);toast(name?('✅ هتطبع على «'+name+'»'):'✅ طباعة محلية على هذا الجهاز',2800);pgSet('print');}
+function agFillAll(){['cash','big','label'].forEach(pt=>{if($('#agL_'+pt))agFill(pt);});}
 
-try{if(agStName())agStLoop();}catch(e){}
+const _agOrigPgSet=pgSet;
+pgSet=function(a){_agOrigPgSet(a);try{if(SET_TAB==='print')setTimeout(agFillAll,60);}catch(e){}};
+const _agOrigSetTab=setTab;
+setTab=function(k){_agOrigSetTab(k);try{if(k==='print')setTimeout(agFillAll,60);}catch(e){}};
+
+try{if(agAnySt())agStLoop();}catch(e){}
 /* ============== نهاية الطباعة المشتركة ============== */
+
 
 </script>
 </body>
