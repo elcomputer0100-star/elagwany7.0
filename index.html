@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.4</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.5</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4573,6 +4573,108 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
  if(WANT)window.addEventListener('load',()=>setTimeout(()=>insBig(false),600));
  window.insNav=()=>SA()?'':`<a href="javascript:void 0" onclick="seenNew('inst');insBig(true)"><span class="ic">📲</span>ثبّت البرنامج على الشاشة${newB('inst')}</a>`;
  window.insLink=()=>location.origin+location.pathname+'?install';})();
+
+/* ================= الطباعة المشتركة بين الأجهزة ================= */
+const AGP_ST='agp_station', AGP_TG='agp_target';
+function agStName(){try{return localStorage.getItem(AGP_ST)||'';}catch(e){return '';}}
+function agTarget(){try{return localStorage.getItem(AGP_TG)||'';}catch(e){return '';}}
+function agSetTarget(v){try{v?localStorage.setItem(AGP_TG,v):localStorage.removeItem(AGP_TG);}catch(e){}}
+function agSetStation(v){try{v?localStorage.setItem(AGP_ST,v):localStorage.removeItem(AGP_ST);}catch(e){}agStLoop();}
+function agClean(s){return String(s||'').replace(/['"`<>]/g,'').trim().slice(0,24);}
+
+let _agWL=null;
+async function agWake(on){try{if(on&&navigator.wakeLock&&!_agWL){_agWL=await navigator.wakeLock.request('screen');}else if(!on&&_agWL){await _agWL.release();_agWL=null;}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&agStName())agWake(true);});
+
+let _agTimer=null,_agBusy=false,_agBeatT=0;const _agDoing=new Set();
+function agStLoop(){clearInterval(_agTimer);_agTimer=null;if(!agStName()){agWake(false);return;}agWake(true);_agTimer=setInterval(agStTick,1500);agStTick();}
+async function agStBeat(){try{await syRpc('ag_station_beat',{p_name:agStName(),p_dev:syDev()});}catch(e){}}
+async function agStTick(){
+  if(_agBusy||!agStName()||!syOn()||!navigator.onLine)return;_agBusy=true;
+  try{
+    const now=Date.now();if(now-_agBeatT>7000){_agBeatT=now;await agStBeat();}
+    const jobs=await syRpc('ag_print_pull',{p_station:agStName()})||[];
+    for(const j of jobs){
+      if(_agDoing.has(j.id))continue;_agDoing.add(j.id);
+      try{
+        const nc=Math.max(1,N(j.copies)||1);
+        for(let i=0;i<nc;i++)await printInvoice(j.inv,'80',!!j.purch,true);
+        await syRpc('ag_print_done',{p_id:j.id});
+        try{toast('🖨️ طبعت فاتورة رقم '+((j.inv&&j.inv.no)||'')+(j.by_dev?' ('+j.by_dev+')':''),4000);}catch(e){}
+      }catch(e){}
+      _agDoing.delete(j.id);
+    }
+  }catch(e){}finally{_agBusy=false;}
+}
+addEventListener('online',()=>{if(agStName())agStTick();});
+
+async function agSendPrint(inv,isPurch){
+  const st=agTarget(),nc=Math.max(1,N(S.set.rcCopies)||1);let id;
+  try{toast('⏳ ببعت الطباعة لـ «'+st+'»...',2500);
+    id=N(await syRpc('ag_print_push',{p_station:st,p_kind:inv.kind,p_purch:!!isPurch,p_inv:inv,p_copies:nc,p_dev:syDev()}));
+  }catch(e){toast('❌ تعذّر إرسال الطباعة: '+(e.message||''),5000);return;}
+  const t0=Date.now();
+  while(Date.now()-t0<5000){
+    await new Promise(r=>setTimeout(r,600));
+    let s=null;try{s=await syRpc('ag_print_status',{p_id:id});}catch(e){}
+    if(s==='printed'){toast('✅ اتطبعت على «'+st+'»',3500);return;}
+    if(s==null)break;
+  }
+  modal('⚠️ المحطة مش متصلة',`<p style="margin-top:0">محطة الطباعة «<b>${esc(st)}</b>» مش متصلة دلوقتي.</p><p class="muted" style="margin:0">تعلّق الأمر ويطبع أول ما المحطة تشتغل، ولا تلغيه؟</p>`,
+    `<button class="btn pri" onclick="agPinJob()">📌 علّق الأمر</button><button class="btn ghost" onclick="agCancelJob(${id})">❌ إلغاء</button>`);
+}
+function agPinJob(){closeModal();toast('📌 الأمر اتعلّق — هيتطبع أول ما المحطة تشتغل',4500);}
+async function agCancelJob(id){closeModal();try{await syRpc('ag_print_cancel',{p_id:id});}catch(e){}toast('اتلغى الأمر',2500);}
+
+/* اعتراض زرار الطباعة 80مم: لو فيه محطة مختارة، ابعتلها */
+const _agOrigPI=printInvoice;
+printInvoice=async function(inv,fmt,isPurch,_local){
+  if(fmt!=='a4'&&!_local&&agTarget()&&syOn()&&navigator.onLine)return agSendPrint(inv,!!isPurch);
+  return _agOrigPI(inv,fmt,isPurch);
+};
+
+/* دوسة طويلة على زرار «طباعة 80مم» تفتح الإعدادات */
+let _agLpT=null,_agLpFired=false,_agLpX=0,_agLpY=0;
+function _agIs80(b){return b&&b.tagName==='BUTTON'&&/طباعة\s*80/.test(b.textContent||'');}
+function _agLpCancel(){if(_agLpT){clearTimeout(_agLpT);_agLpT=null;}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(_agIs80(b)){_agLpFired=false;_agLpX=e.clientX;_agLpY=e.clientY;_agLpCancel();_agLpT=setTimeout(()=>{_agLpT=null;_agLpFired=true;try{navigator.vibrate&&navigator.vibrate(25);}catch(x){}agPrintSettings();},600);}},true);
+document.addEventListener('pointermove',e=>{if(_agLpT&&(Math.abs(e.clientX-_agLpX)>10||Math.abs(e.clientY-_agLpY)>10))_agLpCancel();},true);
+document.addEventListener('pointerup',_agLpCancel,true);
+document.addEventListener('pointercancel',_agLpCancel,true);
+document.addEventListener('click',e=>{if(_agLpFired){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();_agLpFired=false;}},true);
+
+function agPrintSettings(){
+  const tgt=agTarget(),mySt=agStName();
+  modal('🖨️ إعدادات الطباعة المشتركة',
+   `<div class="note" style="margin-top:0">بتطبع دلوقتي على: <b>${tgt?esc(tgt):'🖥️ هذا الجهاز'}</b></div>
+    <h4 style="margin:14px 0 6px">اطبع على محطة</h4>
+    <div id="agpList" class="list-pick"><div class="muted">بحمّل المحطات...</div></div>
+    <button class="btn ghost" style="margin-top:8px" onclick="agpRefresh()">🔄 تحديث القائمة</button>
+    <hr style="margin:16px 0;border:none;border-top:1px solid #e3e8f0">
+    <h4 style="margin:0 0 6px">خلّي الجهاز ده محطة طباعة</h4>
+    ${mySt
+      ? `<div class="note">الجهاز ده شغّال كمحطة باسم: <b>${esc(mySt)}</b></div><button class="btn red" style="margin-top:8px" onclick="agpStopStation()">❌ إلغاء المحطة</button>`
+      : `<div style="display:flex;gap:8px"><input class="inp grow" id="agpName" placeholder="اسم المحطة (مثلاً: مكتب الطباعة)" maxlength="24"><button class="btn pri" onclick="agpMakeStation()">تفعيل</button></div><div class="muted" style="margin-top:6px">لازم طابعة متوصلة بالجهاز ده (QZ Tray أو بلوتوث) عشان يطبع صامت.</div>`}`,
+   `<button class="btn" onclick="closeModal()">إغلاق</button>`);
+  agpRefresh();
+}
+async function agpRefresh(){
+  const box=$('#agpList');if(!box)return;
+  if(!syOn()||!navigator.onLine){box.innerHTML='<div class="muted neg">مفيش اتصال بالسيرفر — لازم المزامنة تكون شغالة على الجهاز ده.</div>';return;}
+  let rows=[];try{rows=await syRpc('ag_stations',{})||[];}catch(e){box.innerHTML='<div class="muted neg">تعذّر تحميل المحطات</div>';return;}
+  const tgt=agTarget();const row=(on,label,name)=>`<div onclick="agpPick('${name}')" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid #e3e8f0;border-radius:10px;margin-bottom:6px;cursor:pointer;${(tgt===name||(!tgt&&name===''))?'background:#eaf4ff;border-color:#8bc0ff':''}"><span>${label}</span>${(tgt===name||(!tgt&&name===''))?'<b style="color:#0a66c2">✓</b>':''}</div>`;
+  let h=row(true,'🖥️ هذا الجهاز (طباعة محلية)','');
+  rows.filter(r=>r.name!==agStName()).forEach(r=>{h+=row(r.online,(r.online?'🟢 ':'⚪ ')+esc(r.name),agClean(r.name));});
+  if(!rows.filter(r=>r.name!==agStName()).length)h+='<div class="muted" style="margin-top:4px">مفيش محطات تانية. فعّل محطة على الجهاز اللي فيه الطابعة.</div>';
+  box.innerHTML=h;
+}
+function agpPick(name){agSetTarget(name);toast(name?('✅ هتطبع على «'+name+'»'):'✅ هتطبع على هذا الجهاز',3000);agPrintSettings();}
+function agpMakeStation(){const n=agClean(val('agpName'));if(!n)return toast('اكتب اسم للمحطة');agSetStation(n);agStBeat();toast('✅ الجهاز بقى محطة طباعة باسم «'+n+'»',4500);agPrintSettings();}
+function agpStopStation(){agSetStation('');toast('اتلغت المحطة — الجهاز يطبع عادي',3000);agPrintSettings();}
+
+try{if(agStName())agStLoop();}catch(e){}
+/* ============== نهاية الطباعة المشتركة ============== */
+
 </script>
 </body>
 </html>
